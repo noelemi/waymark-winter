@@ -1,0 +1,447 @@
+{
+  "version": 1,
+  "name": "Winter Route Go/No-Go Checker",
+  "formElements": [
+    {
+      "type": "panel",
+      "headerTitle": "Weather card (demo samples)",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "wxKicker",
+          "label": "Heading above the card"
+        },
+        {
+          "type": "text-input",
+          "formKey": "wxFeels",
+          "label": "Feels like label"
+        },
+        {
+          "type": "text-input",
+          "formKey": "wxUpdated",
+          "label": "Updated label"
+        },
+        {
+          "type": "text-input",
+          "formKey": "wxGusts",
+          "label": "Gusts label"
+        },
+        {
+          "type": "text-input",
+          "formKey": "wxSnow",
+          "label": "Snowfall label"
+        },
+        {
+          "type": "text-input",
+          "formKey": "wxVis",
+          "label": "Visibility label"
+        },
+        {
+          "type": "text-input",
+          "formKey": "stormTemp",
+          "label": "Storm: temperature"
+        },
+        {
+          "type": "text-input",
+          "formKey": "stormCond",
+          "label": "Storm: conditions"
+        },
+        {
+          "type": "text-input",
+          "formKey": "stormFeels",
+          "label": "Storm: feels like"
+        },
+        {
+          "type": "text-input",
+          "formKey": "stormWind",
+          "label": "Storm: wind"
+        },
+        {
+          "type": "text-input",
+          "formKey": "stormGust",
+          "label": "Storm: gusts"
+        },
+        {
+          "type": "text-input",
+          "formKey": "stormSnow",
+          "label": "Storm: snowfall"
+        },
+        {
+          "type": "text-input",
+          "formKey": "stormVis",
+          "label": "Storm: visibility"
+        },
+        {
+          "type": "text-input",
+          "formKey": "clearTemp",
+          "label": "All clear: temperature"
+        },
+        {
+          "type": "text-input",
+          "formKey": "clearCond",
+          "label": "All clear: conditions"
+        },
+        {
+          "type": "text-input",
+          "formKey": "clearFeels",
+          "label": "All clear: feels like"
+        },
+        {
+          "type": "text-input",
+          "formKey": "clearWind",
+          "label": "All clear: wind"
+        },
+        {
+          "type": "text-input",
+          "formKey": "clearGust",
+          "label": "All clear: gusts"
+        },
+        {
+          "type": "text-input",
+          "formKey": "clearSnow",
+          "label": "All clear: snowfall"
+        },
+        {
+          "type": "text-input",
+          "formKey": "clearVis",
+          "label": "All clear: visibility"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Weather warnings",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "frostTitle",
+          "label": "Frostbite: title"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "frostText",
+          "label": "Frostbite: text",
+          "rows": 3
+        },
+        {
+          "type": "text-input",
+          "formKey": "windTitle",
+          "label": "High winds: title"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "windText",
+          "label": "High winds: text",
+          "rows": 3
+        },
+        {
+          "type": "text-input",
+          "formKey": "clearTitle",
+          "label": "All clear: title"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "clearText",
+          "label": "All clear: text",
+          "rows": 3
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Intro and questions",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "introHeading",
+          "label": "Heading"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "introLine",
+          "label": "Line",
+          "rows": 3
+        },
+        {
+          "type": "text-input",
+          "formKey": "qWord",
+          "label": "Question label word"
+        },
+        {
+          "type": "text-input",
+          "formKey": "q1Label",
+          "label": "Question 1"
+        },
+        {
+          "type": "text-input",
+          "formKey": "q2Label",
+          "label": "Question 2"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Answer photos",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "message",
+          "message": "Shown to the left of each answer. Landscape photos work best; they're cropped to fill the space.",
+          "appearance": "neutral"
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_dry",
+          "label": "Dry Road",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_wet",
+          "label": "Wet / Slush",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_packed",
+          "label": "Packed Snow",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_ice",
+          "label": "Black Ice / Glaze",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_clear",
+          "label": "Clearing / Light",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_steady",
+          "label": "Steady Snow",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_freezing",
+          "label": "Freezing Rain / Whiteout",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_plowed",
+          "label": "Plowed Highway",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_congestion",
+          "label": "Heavy Congestion",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_rural",
+          "label": "Rural / Mountain Pass",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Do not travel (red)",
+      "expandable": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "redHeadline",
+          "label": "Headline"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "redActions",
+          "label": "Actions",
+          "rows": 5,
+          "helperText": "One action per line."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Caution (amber)",
+      "expandable": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "amberHeadline",
+          "label": "Headline"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "amberActions",
+          "label": "Actions",
+          "rows": 5,
+          "helperText": "One action per line."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Go (green)",
+      "expandable": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "greenHeadline",
+          "label": "Headline"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "greenActions",
+          "label": "Actions",
+          "rows": 5,
+          "helperText": "One action per line."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Why it's risky",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "message",
+          "message": "The card shows up to two of these, most severe first.",
+          "appearance": "neutral"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "whyIce",
+          "label": "Black Ice / Glaze",
+          "rows": 3
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "whyFreezing",
+          "label": "Freezing Rain / Whiteout",
+          "rows": 3
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "whyPackedRural",
+          "label": "Packed Snow + Rural / Mountain Pass",
+          "rows": 3
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "whyPacked",
+          "label": "Packed Snow",
+          "rows": 3
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "whySteady",
+          "label": "Steady Snow",
+          "rows": 3
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "whyCongestion",
+          "label": "Heavy Congestion",
+          "rows": 3
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "whyRural",
+          "label": "Rural / Mountain Pass (no other trigger)",
+          "rows": 3
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "whyGreen",
+          "label": "Go card (Stay alert)",
+          "rows": 3
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "whyGreenDry",
+          "label": "Go on a dry road (Stay alert)",
+          "rows": 3
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Start over button",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "resetLabel",
+          "label": "Label"
+        },
+        {
+          "type": "button-style-input",
+          "formKey": "resetButtonStyle",
+          "label": "Button style",
+          "visibilityCondition": {
+            "operator": "and",
+            "conditions": [
+              {
+                "fieldType": "string",
+                "fieldPath": "$platform",
+                "condition": {
+                  "operator": "eq",
+                  "matchValue": "mighty-authoring"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

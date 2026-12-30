@@ -1,0 +1,1038 @@
+{
+  "version": 1,
+  "name": "Winter Kit Quiz",
+  "formElements": [
+    {
+      "type": "panel",
+      "headerTitle": "Questions",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "q_trip",
+          "label": "Question 1"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_trip_u2",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_trip_2to5",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_trip_5to8",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_trip_o8",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "q_cond",
+          "label": "Question 2"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_cond_dry",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_cond_light",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_cond_heavy",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_cond_ice",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_cond_unsure",
+          "label": "Answer (clears the others)"
+        },
+        {
+          "type": "text-input",
+          "formKey": "q_people",
+          "label": "Question 3"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_people_1",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_people_2",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_people_3",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_people_4",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "q_group",
+          "label": "Question 4"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_group_infant",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_group_kids",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_group_older",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_group_pets",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_group_none",
+          "label": "Answer (clears the others)"
+        },
+        {
+          "type": "text-input",
+          "formKey": "q_car",
+          "label": "Question 5"
+        },
+        {
+          "type": "text-input",
+          "formKey": "q_power",
+          "label": "Part 1"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_power_gas",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_power_hybrid",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_power_ev",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "q_awd",
+          "label": "Part 2"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_awd_yes",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_awd_no",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_awd_unsure",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "q_cell",
+          "label": "Question 6"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_cell_yes",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_cell_no",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "o_cell_unsure",
+          "label": "Answer"
+        },
+        {
+          "type": "text-input",
+          "formKey": "backLabel",
+          "label": "Back button"
+        },
+        {
+          "type": "text-input",
+          "formKey": "continueLabel",
+          "label": "Continue button"
+        },
+        {
+          "type": "text-input",
+          "formKey": "finishLabel",
+          "label": "Last Continue button"
+        },
+        {
+          "type": "text-input",
+          "formKey": "needAnswer",
+          "label": "If no answer is picked"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Result screen",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "resultTitle",
+          "label": "Heading"
+        },
+        {
+          "type": "text-input",
+          "formKey": "copyLabel",
+          "label": "Copy button"
+        },
+        {
+          "type": "text-input",
+          "formKey": "copiedLabel",
+          "label": "After copying"
+        },
+        {
+          "type": "text-input",
+          "formKey": "copyFailLabel",
+          "label": "If copying fails"
+        },
+        {
+          "type": "text-input",
+          "formKey": "copyHeading",
+          "label": "First line of the copied list"
+        },
+        {
+          "type": "text-input",
+          "formKey": "packedLabel",
+          "label": "Counter label"
+        },
+        {
+          "type": "text-input",
+          "formKey": "readyHeadline",
+          "label": "When everything is packed"
+        },
+        {
+          "type": "text-input",
+          "formKey": "retakeLabel",
+          "label": "Retake button"
+        },
+        {
+          "type": "text-input",
+          "formKey": "packWord",
+          "label": "Word before the count (Pack 2)"
+        },
+        {
+          "type": "text-input",
+          "formKey": "notesTitle",
+          "label": "Notes heading"
+        },
+        {
+          "type": "text-input",
+          "formKey": "extraTip",
+          "label": "Added to snacks and water on trips over 8 hours"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Before you go",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "beforeTitle",
+          "label": "Heading"
+        },
+        {
+          "type": "text-input",
+          "formKey": "bShareName",
+          "label": "Share your route"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "bShareTip",
+          "label": "Why",
+          "rows": 2
+        },
+        {
+          "type": "text-input",
+          "formKey": "bShareCell",
+          "label": "Added when cell service is weak"
+        },
+        {
+          "type": "text-input",
+          "formKey": "bRoadName",
+          "label": "Check road conditions"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "bRoadTip",
+          "label": "Why",
+          "rows": 2
+        },
+        {
+          "type": "text-input",
+          "formKey": "bGasName",
+          "label": "Gas"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "bGasTip",
+          "label": "Why",
+          "rows": 2
+        },
+        {
+          "type": "text-input",
+          "formKey": "bHybridName",
+          "label": "Hybrid"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "bHybridTip",
+          "label": "Why",
+          "rows": 2
+        },
+        {
+          "type": "text-input",
+          "formKey": "bEvName",
+          "label": "Electric"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "bEvTip",
+          "label": "Why",
+          "rows": 2
+        },
+        {
+          "type": "text-input",
+          "formKey": "nIceName",
+          "label": "Ice note"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "nIceTip",
+          "label": "Why",
+          "rows": 2
+        },
+        {
+          "type": "text-input",
+          "formKey": "nAwdName",
+          "label": "4WD/AWD note"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "nAwdTip",
+          "label": "Why",
+          "rows": 2
+        },
+        {
+          "type": "text-input",
+          "formKey": "nAwdChains",
+          "label": "Added in heavy snow"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Tags",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "tagTrip",
+          "label": "Trip"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagCold",
+          "label": "Cold"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagLight",
+          "label": "Light"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagHeavy",
+          "label": "Heavy"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagIce",
+          "label": "Ice"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagUnsure",
+          "label": "Unsure"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagInfant",
+          "label": "Infant"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagKids",
+          "label": "Kids"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagOlder",
+          "label": "Older"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagPets",
+          "label": "Pets"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagCell",
+          "label": "Cell"
+        },
+        {
+          "type": "text-input",
+          "formKey": "tagExtra",
+          "label": "Extra"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Traction & clearing",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "cat_clear",
+          "label": "Category name"
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_scraper",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_scraper",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_scraper",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_litter",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_litter",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_litter",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_shovel",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_shovel",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_shovel",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_mats",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_mats",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_mats",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_chains",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_chains",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_chains",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Warmth",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "cat_warm",
+          "label": "Category name"
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_blanket",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_blanket",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_blanket",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_layers",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_layers",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_layers",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_warmers",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_warmers",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_warmers",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_sleepbag",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_sleepbag",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_sleepbag",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Food, water & first aid",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "cat_food",
+          "label": "Category name"
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_snacks",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_snacks",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_snacks",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_water",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_water",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_water",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_firstaid",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_firstaid",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_firstaid",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Light & power",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "cat_power",
+          "label": "Category name"
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_flashlight",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_flashlight",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_flashlight",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_charger",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_charger",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_charger",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_power",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_power",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_power",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_jumpstarter",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_jumpstarter",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_jumpstarter",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_cables",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_cables",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_cables",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Signals & navigation",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "cat_signal",
+          "label": "Category name"
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_flares",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_flares",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_flares",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_vest",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_vest",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_vest",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_cloth",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_cloth",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_cloth",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_map",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_map",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_map",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Family & pets",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "cat_group",
+          "label": "Category name"
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_infant",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_infant",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_infant",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_carseat",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_carseat",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_carseat",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_kids",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_kids",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_kids",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_older",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_older",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_older",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        },
+        {
+          "type": "text-input",
+          "formKey": "n_pet",
+          "label": "Item"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "t_pet",
+          "label": "Tip",
+          "rows": 3
+        },
+        {
+          "type": "asset-input",
+          "formKey": "photo_pet",
+          "label": "Photo",
+          "accept": "image/*",
+          "supports": [
+            "altText"
+          ]
+        }
+      ]
+    }
+  ]
+}

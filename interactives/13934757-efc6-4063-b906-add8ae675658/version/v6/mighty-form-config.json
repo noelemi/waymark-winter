@@ -1,0 +1,210 @@
+{
+    "version": 1,
+    "name": "Prep Dispatch Info",
+    "formElements": [
+        {
+            "type": "panel",
+            "headerTitle": "Vehicle issue",
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "q1",
+                    "label": "Question"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "issues",
+                    "label": "Choices",
+                    "rows": 6,
+                    "helperText": "One choice per line."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "otherChoice",
+                    "label": "Choice that opens the extra field",
+                    "helperText": "Must match one of the choices exactly."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "otherLabel",
+                    "label": "Extra field label"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "otherPlaceholder",
+                    "label": "Extra field example"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Safety status",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "q2",
+                    "label": "Question"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "safeLabel",
+                    "label": "Safe choice"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "trafficLabel",
+                    "label": "Traffic choice"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "trafficWarn",
+                    "label": "Warning shown for the traffic choice"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Location and vehicle",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "q3",
+                    "label": "Location label"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "locPlaceholder",
+                    "label": "Location example"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "locTip",
+                    "label": "Tip behind the ? icon",
+                    "rows": 3
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "q4",
+                    "label": "Vehicle label"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "vehPlaceholder",
+                    "label": "Vehicle example"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Message and buttons",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "q5",
+                    "label": "Preview label"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "msgTitle",
+                    "label": "First line of the message"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "sendLabel",
+                    "label": "Send button"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "copyLabel",
+                    "label": "Copy icon label (read by screen readers)"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "copiedLabel",
+                    "label": "After copying"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "copyFailLabel",
+                    "label": "If copying fails"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Dispatch Tracker (after Send)",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "message",
+                    "message": "Portfolio only: Send doesn't send anything. It shows this tracker. The arrival time is the learner's current time plus the minutes below.",
+                    "appearance": "neutral"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "etaLabel",
+                    "label": "Arrival card label"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "etaUpdated",
+                    "label": "Arrival card subtext"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "etaMinutes",
+                    "label": "Minutes until arrival",
+                    "helperText": "Whole number, e.g. 21."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "stage1",
+                    "label": "Stage 1"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "stage2",
+                    "label": "Stage 2"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "stage3",
+                    "label": "Stage 3 (current)"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "stage4",
+                    "label": "Stage 4"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "trackerHeadline",
+                    "label": "Headline"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "trackerBody",
+                    "label": "Body",
+                    "rows": 3
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "mapUpdated",
+                    "label": "Map timestamp"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "editLabel",
+                    "label": "Edit link"
+                }
+            ]
+        }
+    ]
+}

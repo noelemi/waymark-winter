@@ -1,0 +1,440 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prep Dispatch Info</title>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: var(--mighty-theme-body-font-family, system-ui, sans-serif);
+            font-size: var(--mighty-theme-body-font-size, 18px);
+            line-height: var(--mighty-theme-body-line-height, 1.5);
+            color: #FFFFFF; /* the block sits on Winter Navy */
+        }
+        button, input { font: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        .wrap { display: flex; flex-direction: column; }
+        .q { display: flex; align-items: center; gap: 4px; margin: 22px 0 10px; font-size: 18px; font-weight: 800; line-height: 1.3; }
+        .q:first-child { margin-top: 0; }
+        fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+        legend { padding: 0; }
+
+        .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .chip {
+            min-height: 52px; padding: 8px 10px; border-radius: 12px; cursor: pointer;
+            border: 2px solid rgba(207, 232, 245, 0.45); background: transparent; color: #FFFFFF;
+            font-size: 15px; font-weight: 700; line-height: 1.25;
+        }
+        .chip[aria-checked="true"] { background: #CFE8F5; border-color: #CFE8F5; color: #0F2945; }
+        .chip:focus-visible { outline: 3px solid #E89651; outline-offset: 2px; }
+        .warn {
+            display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+            background: #E13F24; color: #FFFFFF; font-size: 19px; font-weight: 800; line-height: 1.3;
+        }
+        .warn svg { width: 24px; height: 24px; flex: none; }
+        .warn[hidden] { display: none; }
+
+        /* Help icon: small circle, 48px tap area */
+        .help-btn {
+            width: 48px; height: 48px; margin: -12px 0 -12px -12px; flex: none; display: grid; place-items: center;
+            border: 0; background: transparent; color: #CFE8F5; cursor: pointer; border-radius: 50%;
+        }
+        .help-btn svg { width: 24px; height: 24px; }
+        .help-btn[aria-expanded="true"] { color: #FFFFFF; }
+        .help-btn:focus-visible { outline: 3px solid #E89651; outline-offset: -6px; }
+        .tip { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: #173A5E; color: #FFFFFF; font-size: 16px; line-height: 1.45; }
+        .tip[hidden] { display: none; }
+
+        .other { margin-top: 12px; animation: wmIn .18s ease-out; }
+        .other-label { display: block; margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+        @keyframes wmIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .other { animation: none; } }
+        .inp {
+            width: 100%; box-sizing: border-box; min-height: 54px; padding: 12px 14px; border-radius: 12px;
+            border: 2px solid #CFE8F5; background: #FFFFFF; color: #171717; font-size: 17px;
+        }
+        .inp::placeholder { color: #6B6B6B; }
+        .inp:focus-visible { outline: 3px solid #E89651; outline-offset: 2px; }
+
+        .preview {
+            margin: 0; padding: 14px 16px; border-radius: 14px; background: #FFFFFF; color: #171717;
+            font-family: inherit; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+        }
+        .preview .empty { color: #8A8A8A; }
+
+        .preview-wrap { position: relative; }
+        .preview { padding-right: 64px; }
+        .copy-icon {
+            position: absolute; top: 6px; right: 6px; width: 48px; height: 48px; display: grid; place-items: center;
+            border: 2px solid #8A8A8A; border-radius: 10px; background: #FFFFFF; color: #0F2945; cursor: pointer;
+        }
+        .copy-icon svg { width: 22px; height: 22px; }
+        .copy-icon.is-copied { background: #047857; border-color: #047857; color: #FFFFFF; }
+        .copy-icon:focus-visible { outline: 3px solid #E89651; outline-offset: 2px; }
+        .copied-tip {
+            position: absolute; top: 16px; right: 62px; padding: 4px 8px; border-radius: 6px;
+            background: #0F2945; color: #FFFFFF; font-size: 13px; font-weight: 700; pointer-events: none;
+        }
+        .copied-tip[hidden] { display: none; }
+        .btn-send {
+            display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; margin-top: 14px;
+            border: 0; border-radius: 12px; background: #E89651; color: #171717; cursor: pointer;
+            font-family: var(--mighty-theme-heading-font-family, system-ui, sans-serif); font-weight: 700;
+            font-size: 22px; text-transform: uppercase; letter-spacing: 0.03em;
+        }
+        .btn-send svg { width: 22px; height: 22px; flex: none; }
+        .btn-send:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+        /* Dispatch Tracker (shown after Send; portfolio only, nothing is sent) */
+        .trk-logo { text-align: center; padding: 4px 0 20px; }
+        .trk-logo img { height: 58px; width: auto; }
+        .trk-sheet { background: #FFFFFF; color: #171717; border-radius: var(--mighty-theme-corner-radius-large, 16px); padding: 20px 16px 10px; }
+        .trk-sheet:focus { outline: none; }
+        .eta { background: #0F2945; color: #FFFFFF; border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .eta-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .eta-left svg { width: 30px; height: 30px; flex: none; }
+        .eta-label { font-weight: 800; font-size: 17px; line-height: 1.2; }
+        .eta-sub { font-size: 13px; color: #CFE8F5; margin-top: 3px; line-height: 1.3; }
+        .eta-right { text-align: right; flex: none; }
+        .eta-time { font-family: var(--mighty-theme-heading-font-family, system-ui, sans-serif); font-weight: 700; font-size: 32px; line-height: 1; white-space: nowrap; }
+        .eta-mins { font-size: 13px; font-weight: 700; color: #CFE8F5; margin-top: 4px; }
+        .stages { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 6px; row-gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; }
+        .stage { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+        .stage-lbl { font-size: 12.5px; font-weight: 800; line-height: 1.2; text-align: center; color: #171717; }
+        .stage-bar { height: 10px; border-radius: 5px; background: #E7E7E5; }
+        .stage.is-done .stage-bar { background: #E89651; }
+        .trk-head { margin: 22px 0 8px; font-family: var(--mighty-theme-heading-font-family, system-ui, sans-serif); font-weight: 700; font-size: 30px; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.01em; color: #0F2945; }
+        .trk-body { margin: 0; font-size: 16px; line-height: 1.5; color: #2B2B2B; }
+        .trk-stamp { margin: 12px 0 14px; font-size: 14px; color: #5A5A5A; }
+        .map { position: relative; height: 300px; border-radius: 16px; overflow: hidden; border: 1px solid #E1E1DE; background: #F3F3F0; }
+        .map svg.map-art { display: block; width: 100%; height: 100%; }
+        .map-ctl { position: absolute; right: 10px; width: 44px; background: #FFFFFF; border: 1px solid #D6D6D3; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+        .map-ctl span { height: 44px; display: grid; place-items: center; color: #171717; font-size: 24px; line-height: 1; }
+        .map-ctl span + span { border-top: 1px solid #E1E1DE; }
+        .map-ctl svg { width: 22px; height: 22px; }
+        .pulse { animation: wmPulse 1.8s ease-out infinite; }
+        @keyframes wmPulse { 0% { r: 10; opacity: .55; } 100% { r: 34; opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: .25; } }
+        .edit-link { display: flex; justify-content: center; }
+        .edit-link button { min-height: 48px; padding: 0 12px; border: 0; background: transparent; color: #0F2945; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+        .edit-link button:focus-visible { outline: 3px solid #E89651; outline-offset: 2px; border-radius: 6px; }
+        .copy-fallback { width: 100%; box-sizing: border-box; min-height: 140px; margin-top: 10px; border-radius: 10px; border: 0; padding: 10px; font: 14px/1.4 system-ui, sans-serif; color: #171717; }
+        .copy-fallback[hidden] { display: none; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    
+        /* ---------- Night mode (html.wm-night, set by the course's Day/Night switch) ---------- */
+        html.wm-night .tip { background: #101C29; }
+        html.wm-night .inp { background: #16202B; color: #E6EEF5; }
+        html.wm-night .inp::placeholder { color: #8FA3B5; }
+        html.wm-night .preview { background: #16202B; color: #E6EEF5; }
+        html.wm-night .preview .empty { color: #8FA3B5; }
+        html.wm-night .copy-icon:not(.is-copied) { background: #16202B; color: #CFE8F5; }
+        html.wm-night .trk-sheet { background: #16202B; color: #E6EEF5; }
+        html.wm-night .eta { background: #07111C; box-shadow: inset 0 0 0 1px #2A3A4A; }
+        html.wm-night .stage-lbl, html.wm-night .trk-head { color: #E6EEF5; }
+        html.wm-night .stage:not(.is-done) .stage-bar { background: #2A3A4A; }
+        html.wm-night .trk-body { color: #C9D6E2; }
+        html.wm-night .trk-stamp { color: #9FB3C4; }
+        html.wm-night .map { filter: brightness(.7); border-color: #2A3A4A; }
+        html.wm-night .edit-link button { color: #CFE8F5; }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script><link id="mighty-course-fonts" rel="stylesheet" href="../../../../assets/fonts/fonts.css"></head>
+<body>
+    <div id="app" class="wrap"></div>
+    <div id="live" class="sr-only" aria-live="polite"></div>
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+        const DEFAULTS = {
+            "q1": "What happened?",
+            "issues": "Stuck in snow\nVehicle won’t start\nFlat tire\nOut of fuel\nSlid off road\nOther",
+            "otherChoice": "Other",
+            "otherLabel": "Tell us what happened",
+            "otherPlaceholder": "e.g. Dashboard warning light is on",
+            "q2": "Where is your car?",
+            "safeLabel": "Safely off the road",
+            "trafficLabel": "In or near traffic",
+            "trafficWarn": "You may be in danger. Call 911 first.",
+            "q3": "Your location",
+            "locPlaceholder": "e.g. I-80 East, mile marker 152",
+            "locTip": "In your maps app, share your location, copy the link, and paste it here.",
+            "q4": "Your vehicle",
+            "vehPlaceholder": "e.g. Silver Honda CR-V",
+            "q5": "Your message",
+            "msgTitle": "WAYMARK ROADSIDE REQUEST",
+            "sendLabel": "Send message",
+            "etaLabel": "Time of arrival",
+            "etaUpdated": "Last updated just now",
+            "etaMinutes": "21",
+            "stage1": "Searching for Provider",
+            "stage2": "Provider Assigned",
+            "stage3": "On Their Way",
+            "stage4": "Arrived",
+            "trackerHeadline": "They are on their way!",
+            "trackerBody": "Your Waymark rescue provider should arrive by the ETA provided. Stay inside your vehicle and keep your tailpipe clear of snow while you wait.",
+            "mapUpdated": "Map last updated just now",
+            "editLabel": "Edit Dispatch Info",
+            "copyLabel": "Copy message",
+            "copiedLabel": "Copied!",
+            "copyFailLabel": "Couldn’t copy. Press and hold to select the message text."
+};
+        // Waymark Roadside logo (white), from the brand's Logos_and_Assets, stored as a course asset.
+        const LOGO = 'https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/d063b90a-573c-4798-a181-60be26e7817d.png';
+
+        const ICONS = {
+            help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor" stroke="none"/></svg>',
+            warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20.5h20z"/><path d="M12 10v4.5" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg>',
+            send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>',
+            sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/></svg>',
+            copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+            ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+        };
+
+        // Nothing is saved: the form starts empty on every visit.
+        const st = { issue: '', other: '', safety: '', loc: '', veh: '', tip: false, sent: false };
+        let cfg = DEFAULTS;
+        let copyTimer = null;
+
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+        const safetyText = () => st.safety === 'safe' ? cfg.safeLabel : st.safety === 'traffic' ? cfg.trafficLabel : '';
+
+        // Message rows; blank answers are left out of what gets sent.
+        function rows() {
+            return [
+                ['Issue', st.issue === cfg.otherChoice && st.other.trim() ? st.other.trim() : st.issue],
+                ['Safety', safetyText()],
+                ['Location', st.loc.trim()],
+                ['Vehicle', st.veh.trim()]
+            ];
+        }
+        function messageText() {
+            return [cfg.msgTitle, ...rows().filter(r => r[1]).map(r => `${r[0]}: ${r[1]}`)].join('\n');
+        }
+
+        function chips(name, items, current, label) {
+            return `<div class="chips" role="radiogroup" aria-label="${esc(label)}">${items.map(([val, text]) =>
+                `<button type="button" class="chip" role="radio" data-group="${name}" data-val="${esc(val)}" aria-checked="${current === val}" tabindex="${current === val || (!current && val === items[0][0]) ? 0 : -1}">${esc(text)}</button>`).join('')}</div>`;
+        }
+
+        function previewHtml() {
+            return `<span>${esc(cfg.msgTitle)}</span>\n` + rows().map(([k, v]) =>
+                `${k}: ${v ? esc(v) : '<span class="empty">—</span>'}`).join('\n');
+        }
+
+        function render() {
+            if (st.sent) { document.getElementById('app').innerHTML = trackerHtml(); return; }
+            const issues = lines(cfg.issues).map(t => [t, t]);
+            document.getElementById('app').innerHTML = `
+                <p class="q" id="q1">${esc(cfg.q1)}</p>
+                ${chips('issue', issues, st.issue, cfg.q1)}
+                ${st.issue === cfg.otherChoice ? `
+                <div class="other">
+                    <label class="other-label" for="other">${esc(cfg.otherLabel)}</label>
+                    <input class="inp" id="other" type="text" autocomplete="off" placeholder="${esc(cfg.otherPlaceholder)}" value="${esc(st.other)}">
+                </div>` : ''}
+
+                <p class="q" id="q2">${esc(cfg.q2)}</p>
+                ${chips('safety', [['safe', cfg.safeLabel], ['traffic', cfg.trafficLabel]], st.safety, cfg.q2)}
+                <div class="warn" id="warn" role="alert"${st.safety === 'traffic' ? '' : ' hidden'}>${ICONS.warn}<span>${esc(cfg.trafficWarn)}</span></div>
+
+                <div class="q">
+                    <button type="button" class="help-btn" id="help" aria-expanded="${st.tip}" aria-controls="tip" aria-label="How to share your location">${ICONS.help}</button>
+                    <label for="loc">${esc(cfg.q3)}</label>
+                </div>
+                <p class="tip" id="tip"${st.tip ? '' : ' hidden'}>${esc(cfg.locTip)}</p>
+                <input class="inp" id="loc" type="text" autocomplete="off" placeholder="${esc(cfg.locPlaceholder)}" value="${esc(st.loc)}">
+
+                <p class="q"><label for="veh">${esc(cfg.q4)}</label></p>
+                <input class="inp" id="veh" type="text" autocomplete="off" placeholder="${esc(cfg.vehPlaceholder)}" value="${esc(st.veh)}">
+
+                <p class="q" id="q5">${esc(cfg.q5)}</p>
+                <div class="preview-wrap">
+                    <pre class="preview" id="preview" aria-labelledby="q5" aria-live="polite">${previewHtml()}</pre>
+                    <button type="button" class="copy-icon" id="copy" aria-label="${esc(cfg.copyLabel)}">${ICONS.copy}</button>
+                    <span class="copied-tip" id="copied-tip" hidden>${esc(cfg.copiedLabel)}</span>
+                </div>
+                <textarea class="copy-fallback" id="copy-fallback" readonly hidden aria-label="Message text"></textarea>
+                <div id="send-area">${sendAreaHtml()}</div>`;
+        }
+
+        // Portfolio only: Send does not send anything. The button swaps the form for a static Dispatch Tracker.
+        function sendAreaHtml() {
+            return `<button type="button" class="btn-send" id="send">${ICONS.send}<span>${esc(cfg.sendLabel)}</span></button>`;
+        }
+
+        function etaText() {
+            const mins = Math.max(1, parseInt(cfg.etaMinutes, 10) || 21);
+            const t = new Date(Date.now() + mins * 60000);
+            const time = t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            return { time, mins: `${mins} ${mins === 1 ? 'Minute' : 'Minutes'}` };
+        }
+
+        const MAP_SVG = `<svg class="map-art" viewBox="0 0 358 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <rect width="358" height="300" fill="#F3F3F0"/>
+            <rect x="18" y="22" width="70" height="46" rx="4" fill="#DCEBD6"/><rect x="230" y="200" width="88" height="54" rx="4" fill="#DCEBD6"/>
+            <rect x="40" y="210" width="54" height="40" rx="4" fill="#F4DCD5"/><rect x="250" y="40" width="60" height="38" rx="4" fill="#EAE6F3"/>
+            <g stroke="#FFFFFF" stroke-width="7"><path d="M0 110H358M0 170H358M0 240H358M0 50H358"/><path d="M60 0V300M140 0V300M210 0V300M290 0V300"/></g>
+            <g stroke="#E6E6E2" stroke-width="1"><path d="M0 80H358M0 140H358M0 205H358M0 270H358M100 0V300M175 0V300M250 0V300M325 0V300"/></g>
+            <path d="M-10 300 L120 150 L200 95 L370 -10" stroke="#C9D5E3" stroke-width="16" fill="none"/>
+            <path d="M-10 300 L120 150 L200 95 L370 -10" stroke="#B7C7DA" stroke-width="2" stroke-dasharray="10 8" fill="none"/>
+            <path d="M0 20 C90 60 150 40 220 120 S300 260 358 290" stroke="#C9D5E3" stroke-width="10" fill="none"/>
+            <g font-family="Manrope, system-ui, sans-serif" font-weight="700" fill="#8A8A8A" font-size="9" letter-spacing=".08em"><text x="150" y="44">NORTH RIDGE</text><text x="20" y="160">PINE HOLLOW</text><text x="236" y="190">CEDAR FLATS</text><text x="70" y="292">WILLOW CREEK</text></g>
+            <g font-family="Manrope, system-ui, sans-serif" font-weight="600" fill="#6E8A66" font-size="9"><text x="24" y="50">Elk Park</text><text x="240" y="232">Summit Meadow</text></g>
+            <g transform="translate(186 113)"><rect x="-13" y="-9" width="26" height="18" rx="4" fill="#3A8DC0"/><text x="0" y="4" text-anchor="middle" font-family="Manrope, system-ui, sans-serif" font-weight="800" font-size="10" fill="#FFFFFF">80</text></g>
+            <circle class="pulse" cx="166" cy="158" r="10" fill="#3A8DC0"/><circle cx="166" cy="158" r="12" fill="#3A8DC0" opacity=".25"/>
+            <path d="M166 160 C156 148 152 142 152 135 A14 14 0 0 1 180 135 C180 142 176 148 166 160Z" fill="#0F2945" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="166" cy="135" r="5" fill="#FFFFFF"/>
+        </svg>`;
+
+        function trackerHtml() {
+            const eta = etaText();
+            const stages = [cfg.stage1, cfg.stage2, cfg.stage3, cfg.stage4];
+            return `
+                <div class="trk-logo"><img src="${LOGO}" alt="Waymark Roadside"></div>
+                <section class="trk-sheet" id="tracker" tabindex="-1" aria-labelledby="trk-head">
+                    <div class="eta">
+                        <div class="eta-left">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFFFFF"/><path d="M12 6.5V12l3.6 2.2" stroke="#0F2945" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+                            <div><div class="eta-label">${esc(cfg.etaLabel)}</div><div class="eta-sub">${esc(cfg.etaUpdated)}</div></div>
+                        </div>
+                        <div class="eta-right"><div class="eta-time">${esc(eta.time)}</div><div class="eta-mins">${esc(eta.mins)}</div></div>
+                    </div>
+                    <ol class="stages" aria-label="Request status: step 3 of 4, ${esc(cfg.stage3)}">
+                        ${stages.map((label, i) => `<li class="stage${i < 3 ? ' is-done' : ''}"><span class="stage-lbl">${esc(label)}</span><span class="stage-bar" aria-hidden="true"></span></li>`).join('')}
+                    </ol>
+                    <h2 class="trk-head" id="trk-head">${esc(cfg.trackerHeadline)}</h2>
+                    <p class="trk-body">${esc(cfg.trackerBody)}</p>
+                    <p class="trk-stamp">${esc(cfg.mapUpdated)}</p>
+                    <div class="map" role="img" aria-label="Map showing your vehicle's location">
+                        ${MAP_SVG}
+                        <div class="map-ctl" style="top:10px" aria-hidden="true"><span>+</span><span>&ndash;</span></div>
+                        <div class="map-ctl" style="bottom:10px" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></span></div>
+                    </div>
+                    <div class="edit-link"><button type="button" id="edit">${esc(cfg.editLabel)}</button></div>
+                </section>`;
+        }
+
+        // Bring the top of the page into view when switching between the form and the tracker.
+        function scrollHostToTop() {
+            try { if (sdk && sdk.runOnHost) sdk.runOnHost({ code: 'window.scrollTo({ top: 0, behavior: "smooth" }); var s = document.scrollingElement; if (s) s.scrollTop = 0;' }); } catch (e) { /* outside Mighty */ }
+            try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        }
+
+        // Typing only refreshes the preview, so the field keeps focus.
+        function refreshOutput() {
+            document.getElementById('preview').innerHTML = previewHtml();
+        }
+
+        function announce(msg) { const l = document.getElementById('live'); l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); }
+
+        function legacyCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+            document.body.appendChild(ta);
+            ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            ta.remove();
+            return ok;
+        }
+
+        async function copyMessage() {
+            const text = messageText();
+            let ok = false;
+            try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) { ok = false; }
+            if (!ok) ok = legacyCopy(text);
+            const btn = document.getElementById('copy'), tip = document.getElementById('copied-tip'), fb = document.getElementById('copy-fallback');
+            clearTimeout(copyTimer);
+            if (ok) {
+                btn.classList.add('is-copied'); btn.innerHTML = ICONS.ok;
+                tip.textContent = cfg.copiedLabel; tip.hidden = false; announce(cfg.copiedLabel); fb.hidden = true;
+                copyTimer = setTimeout(() => { btn.classList.remove('is-copied'); btn.innerHTML = ICONS.copy; tip.hidden = true; }, 3000);
+            } else {
+                fb.value = text; fb.hidden = false; announce(cfg.copyFailLabel);
+                fb.focus(); fb.select();
+            }
+            markDone();
+        }
+
+        let completed = false;
+        function markDone() {
+            if (completed) return;
+            completed = true;
+            try { sdk.markAsComplete(); } catch (e) { /* outside Mighty */ }
+        }
+
+        function pick(group, val) {
+            st[group] = val;
+            render();
+            if (group === 'issue' && val === cfg.otherChoice) document.getElementById('other')?.focus();
+            else document.querySelector(`.chip[data-group="${group}"][data-val="${CSS.escape(val)}"]`)?.focus();
+            if (group === 'safety' && val === 'traffic') announce(cfg.trafficWarn);
+        }
+
+        document.addEventListener('click', e => {
+            const chip = e.target.closest('.chip');
+            if (chip) return pick(chip.dataset.group, chip.dataset.val);
+            if (e.target.closest('#help')) {
+                st.tip = !st.tip;
+                document.getElementById('tip').hidden = !st.tip;
+                document.getElementById('help').setAttribute('aria-expanded', String(st.tip));
+                return;
+            }
+            if (e.target.closest('#copy')) return copyMessage();
+            if (e.target.closest('#send')) {
+                st.sent = true;
+                render();
+                document.getElementById('tracker')?.focus({ preventScroll: true });
+                scrollHostToTop();
+                announce(`${cfg.trackerHeadline} ${cfg.etaLabel}: ${etaText().time}`);
+                markDone();
+                return;
+            }
+            if (e.target.closest('#edit')) {
+                st.sent = false;
+                render();
+                document.querySelector('.chip[aria-checked="true"]')?.focus({ preventScroll: true });
+                scrollHostToTop();
+                return;
+            }
+        });
+
+        document.addEventListener('input', e => {
+            if (e.target.id === 'other') { st.other = e.target.value; refreshOutput(); }
+            if (e.target.id === 'loc') { st.loc = e.target.value; refreshOutput(); }
+            if (e.target.id === 'veh') { st.veh = e.target.value; refreshOutput(); }
+        });
+
+        // Arrow keys move between choices in a group, like radio buttons.
+        document.addEventListener('keydown', e => {
+            const chip = e.target.closest('.chip');
+            if (!chip || !['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+            e.preventDefault();
+            const all = [...document.querySelectorAll(`.chip[data-group="${chip.dataset.group}"]`)];
+            const i = all.indexOf(chip);
+            const next = all[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length];
+            pick(next.dataset.group, next.dataset.val);
+        });
+
+        render();
+        if (sdk && sdk.onSdkReady) sdk.onSdkReady(async () => {
+
+            // Day/Night mode: follow the course switch (live message), the saved mode, and ask the course on load.
+            const wmSetMode = m => document.documentElement.classList.toggle('wm-night', m === 'night');
+            try { sdk.onMessageFromHost({ messageType: 'WM_THEME', callback: p => wmSetMode(p && p.mode) }); } catch (e) { /* older host */ }
+            try { sdk.runOnHost({ code: "try { return localStorage.getItem('wm-theme'); } catch (e) { return null; }", callback: r => wmSetMode(r && typeof r === 'object' ? (r.result !== undefined ? r.result : r.value) : r) }); } catch (e) { /* outside Mighty */ }
+            try { sdk.sendMessageToHost({ messageType: 'WM_THEME_REQUEST', payload: {} }); } catch (e) { /* outside Mighty */ }
+            sdk.registerTracking({
+                completion: { description: 'Completes when the learner sends or copies their message' },
+                tracking: { description: 'No responses are recorded' }
+            });
+            const s = (await sdk.state.getState(DEFAULTS)) || {};
+            cfg = Object.assign({}, DEFAULTS);
+            for (const k of Object.keys(s)) if (s[k] !== undefined && s[k] !== null) cfg[k] = s[k];
+            render();
+        });
+    </script>
+
+
+</body></html>

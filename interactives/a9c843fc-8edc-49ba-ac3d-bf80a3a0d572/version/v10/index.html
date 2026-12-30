@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stranded Survival Protocol</title>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: var(--mighty-theme-body-font-family, system-ui, sans-serif);
+            font-size: var(--mighty-theme-body-font-size, 18px);
+            line-height: var(--mighty-theme-body-line-height, 1.5);
+            color: #FFFFFF; /* the block sits on Winter Navy */
+        }
+        .wrap { display: flex; flex-direction: column; gap: 16px; }
+        button, a.btnlike { font: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        .hd {
+            font-family: var(--mighty-theme-heading-font-family, system-ui, sans-serif);
+            font-weight: var(--mighty-theme-heading-font-weight, 700);
+            text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.1; margin: 0;
+        }
+        svg { flex: none; }
+
+        /* Emergency box: simple bordered panel on navy */
+        .help {
+            border: 2px solid #E13F24; border-radius: var(--mighty-theme-corner-radius-large, 16px);
+            background: #173A5E; color: #FFFFFF; padding: 16px 16px 8px;
+            display: grid; grid-template-columns: 32px 1fr; column-gap: 12px;
+        }
+        .help-ico { width: 30px; height: 30px; color: #FF8A73; margin-top: 2px; }
+        .help-body { display: flex; flex-direction: column; min-width: 0; }
+        .help-title { margin: 2px 0 6px; font-size: 20px; font-weight: 800; line-height: 1.3; }
+        .help-line {
+            display: flex; align-items: center; min-height: 48px; padding: 4px 0; box-sizing: border-box;
+            color: #FFFFFF; font-size: 18px; line-height: 1.35; text-decoration: none;
+        }
+        .help-line .num { color: #CFE8F5; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+        button.help-line { width: 100%; margin: 0; border: 0; background: none; font: inherit; font-size: 18px; line-height: 1.35; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .help-line .num.flow { white-space: normal; }
+        .help-line:focus-visible { outline: 3px solid #E89651; outline-offset: 2px; border-radius: 6px; }
+        /* "While You Wait" header with the Copy steps pill beside it */
+        .wait { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+        .wait-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .wait-title { margin: 0; font-size: 30px; line-height: 1; color: #FFFFFF; }
+        /* Visible pill is 34px tall; the button itself stays 48px tall so it's easy to tap. */
+        .copy {
+            flex: none; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 5px;
+            min-height: 48px; padding: 0 12px; border: 0; background: transparent; box-sizing: border-box;
+            color: #FFFFFF; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .copy::before {
+            content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 7px; bottom: 7px;
+            border: 1.5px solid #CFE8F5; border-radius: 999px; transition: background-color .15s ease, border-color .15s ease;
+        }
+        .copy svg { width: 16px; height: 16px; }
+        .copy.is-copied { color: #0F2945; }
+        .copy.is-copied::before { background: #34D399; border-color: #34D399; }
+        .copy:focus-visible { outline: none; }
+        .copy:focus-visible::before { box-shadow: 0 0 0 3px #E89651; }
+        .copy-fail { margin: 0; font-size: 15px; line-height: 1.4; color: #CFE8F5; }
+        .copy-fail[hidden] { display: none; }
+        .copy-fallback { width: 100%; box-sizing: border-box; min-height: 160px; border-radius: 10px; border: 0; padding: 10px; font: 14px/1.4 system-ui, sans-serif; color: #171717; }
+        .copy-fallback[hidden] { display: none; }
+
+        /* Carbon monoxide warning: red band, white body */
+        .co { border: 3px solid #E13F24; border-radius: var(--mighty-theme-corner-radius-large, 16px); overflow: hidden; background: #FFFFFF; color: #171717; }
+        .co-band { display: flex; align-items: center; gap: 10px; background: #E13F24; color: #FFFFFF; padding: 12px 14px; }
+        .co-band svg { width: 30px; height: 30px; }
+        .co-band .hd { font-size: 23px; }
+        .co ul { list-style: none; margin: 0; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+        .co li { display: flex; gap: 10px; align-items: flex-start; font-size: 17px; line-height: 1.45; font-weight: 600; }
+        .co li svg { width: 20px; height: 20px; margin-top: 3px; color: #B91C1C; }
+
+        /* Step cards: accordion */
+        .steps { display: flex; flex-direction: column; gap: 10px; }
+        .step { border-radius: var(--mighty-theme-corner-radius-large, 16px); background: #FFFFFF; color: #171717; overflow: hidden; }
+        .step-head {
+            width: 100%; min-height: 72px; display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+            border: 0; background: #FFFFFF; color: #171717; text-align: left; cursor: pointer;
+        }
+        .step-head:focus-visible { outline: 3px solid #E89651; outline-offset: -4px; }
+        .badge {
+            flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+            background: #0F2945; color: #FFFFFF; font-size: 20px; font-weight: 800;
+        }
+        .step .hd { flex: 1; font-size: 23px; color: #0F2945; }
+        .chev { width: 26px; height: 26px; color: #0F2945; transition: transform .2s ease; }
+        .step-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
+        .step-body { padding: 0 16px 16px 70px; font-size: 17px; line-height: 1.5; color: #2B2B2B; }
+        .step-body[hidden] { display: none; }
+        @media (max-width: 340px) { .step-body { padding-left: 16px; } }
+        @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    
+        /* ---------- Night mode (html.wm-night, set by the course's Day/Night switch) ---------- */
+        html.wm-night .help { background: #101C29; }
+        html.wm-night .co { background: #16202B; color: #E6EEF5; }
+        html.wm-night .co li svg { color: #FF8A73; }
+        html.wm-night .step, html.wm-night .step-head { background: #16202B; color: #E6EEF5; }
+        html.wm-night .step .hd { color: #E6EEF5; }
+        html.wm-night .chev { color: #CFE8F5; }
+        html.wm-night .badge { background: #CFE8F5; color: #07111C; }
+        html.wm-night .step-body { color: #C9D6E2; }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script><link id="mighty-course-fonts" rel="stylesheet" href="../../../../assets/fonts/fonts.css"></head>
+<body>
+    <div id="app" class="wrap"></div>
+    <div id="live" class="sr-only" aria-live="polite"></div>
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+        const DEFAULTS = {
+            "helpHeading": "Need immediate help?",
+            "waymarkLabel": "Call Waymark Roadside",
+            "waymarkNumber": "1-800-555-WAYM",
+            "waymarkDial": "18005559296",
+            "dispatchLine": "Can’t call?",
+            "dispatchLabel": "Request Roadside Assistance",
+            "nineLine": "Someone hurt or in danger?",
+            "nineLabel": "Call 911.",
+            "stepsHeading": "While You Wait",
+            "copyLabel": "Copy steps",
+            "copiedLabel": "Copied",
+            "copiedAnnounce": "Copied to clipboard",
+            "copyFailLabel": "Couldn’t copy. Press and hold to select the text below.",
+            "coTitle": "Prevent carbon monoxide poisoning",
+            "coLines": "Clear snow and ice away from your tailpipe before you start the engine, and check it again while you wait.\nRun the engine and heater for only about 10 minutes each hour.\nCrack a window on the side away from the wind for fresh air.",
+            "s1Title": "Stay With Your Vehicle",
+            "s1Body": "Your car blocks the wind and is much easier for rescuers to spot than a person walking in snow. Only leave if you can see help or shelter within about 100 yards. If you’re not sure it’s that close, stay put. Blowing snow makes distance hard to judge.",
+            "s2Title": "Make Your Car Visible",
+            "s2Body": "Turn on your hazard lights and tie a bright cloth to your antenna or window. At night, turn on the dome light while the engine is running. Once the snow stops, raise the hood to show you need help.",
+            "s3Title": "Conserve Heat & Energy",
+            "s3Body": "Put on extra layers, hats and gloves right away. Huddle together under blankets and move your arms and legs now and then to keep your blood flowing. Try to stay awake. If others are with you, take turns sleeping.",
+            "s4Title": "Save Phone Battery",
+            "s4Body": "Turn on Low Power Mode and lower your screen brightness. Send one text with your mile marker or GPS pin to Waymark Roadside and an emergency contact. If you can’t get through to 911, try texting instead.",
+            "copyHeader": "WAYMARK ROADSIDE: STRANDED SURVIVAL CHECKLIST",
+            "locationLine": "My Location: ____________________"
+};
+        const STEPS = [1, 2, 3, 4];
+
+        const ICONS = {
+            phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+            copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+            ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+            warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20.5h20z"/><path d="M12 10v4.5" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg>',
+            chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+            alert: '<svg class="help-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6"/><circle cx="12" cy="16.6" r="1.2" fill="currentColor" stroke="none"/></svg>',
+            dot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>'
+        };
+
+        // Which steps are open. Nothing is saved: every visit starts with all steps closed.
+        const open = new Set();
+
+        let cfg = DEFAULTS;
+        let copyTimer = null;
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+        const dial = () => String(cfg.waymarkDial || '').replace(/[^\d+]/g, '');
+
+        function checklistText() {
+            const out = [
+                cfg.locationLine,
+                '',
+                cfg.copyHeader,
+                `${cfg.waymarkLabel}: ${cfg.waymarkNumber}${dial() && /[A-Za-z]/.test(cfg.waymarkNumber) ? ` (${dial().replace(/^1?(\d{3})(\d{3})(\d{4})$/, '1-$1-$2-$3')})` : ''}`,
+                `${cfg.nineLine} Call 911.`,
+                '',
+                String(cfg.coTitle).toUpperCase(),
+                ...lines(cfg.coLines).map(l => `- ${l}`),
+                ''
+            ];
+            STEPS.forEach(i => { out.push(`${i}. ${String(cfg['s' + i + 'Title']).toUpperCase()}`, cfg['s' + i + 'Body'], ''); });
+            return out.join('\n').trim();
+        }
+
+        function render() {
+            const help = `
+                <section class="help" aria-labelledby="help-h">
+                    ${ICONS.alert}
+                    <div class="help-body">
+                        <h2 class="help-title" id="help-h">${esc(cfg.helpHeading)}</h2>
+                        <div class="help-line"><span>${esc(cfg.waymarkLabel)}: <span class="num">${esc(cfg.waymarkNumber)}</span></span></div>
+                        <button type="button" class="help-line" id="dispatch"><span>${esc(cfg.dispatchLine)} <span class="num flow">${esc(cfg.dispatchLabel)}</span></span></button>
+                        <div class="help-line"><span>${esc(cfg.nineLine)} <span class="num">${esc(cfg.nineLabel)}</span></span></div>
+                    </div>
+                </section>`;
+
+            const waitHead = `
+                <div class="wait-head">
+                    <h2 class="hd wait-title" id="wait-h">${esc(cfg.stepsHeading)}</h2>
+                    <button type="button" class="copy" id="copy" aria-label="${esc(cfg.copyLabel)}: emergency checklist">${ICONS.copy}<span id="copy-lbl">${esc(cfg.copyLabel)}</span></button>
+                </div>
+                <p class="copy-fail" id="copy-fail" hidden>${esc(cfg.copyFailLabel)}</p>
+                <textarea class="copy-fallback" id="copy-fallback" readonly hidden aria-label="Emergency checklist text"></textarea>`;
+
+            const co = `
+                <section class="co" aria-labelledby="co-h">
+                    <div class="co-band">${ICONS.warn}<h2 class="hd" id="co-h">${esc(cfg.coTitle)}</h2></div>
+                    <ul>${lines(cfg.coLines).map(l => `<li>${ICONS.dot}<span>${esc(l)}</span></li>`).join('')}</ul>
+                </section>`;
+
+            const steps = `<section class="wait" aria-labelledby="wait-h">${waitHead}<div class="steps">${STEPS.map(i => `
+                <section class="step">
+                    <button type="button" class="step-head" data-step="${i}" aria-expanded="${open.has(i)}" aria-controls="step-body-${i}">
+                        <span class="badge" aria-hidden="true">${i}</span>
+                        <span class="hd"><span class="sr-only">Step ${i}: </span>${esc(cfg['s' + i + 'Title'])}</span>
+                        ${ICONS.chev}
+                    </button>
+                    <div class="step-body" id="step-body-${i}"${open.has(i) ? '' : ' hidden'}>${esc(cfg['s' + i + 'Body'])}</div>
+                </section>`).join('')}</div></section>`;
+
+            document.getElementById('app').innerHTML = help + co + steps;
+        }
+
+        function announce(msg) { const l = document.getElementById('live'); l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); }
+
+        // Older copy method: still allowed inside frames after a tap, where the Clipboard API is often blocked.
+        function legacyCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+            document.body.appendChild(ta);
+            ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            ta.remove();
+            return ok;
+        }
+
+        async function copyChecklist() {
+            const text = checklistText();
+            let ok = false;
+            try {
+                if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; }
+            } catch (e) { ok = false; }
+            if (!ok) ok = legacyCopy(text);
+
+            const btn = document.getElementById('copy'), lbl = document.getElementById('copy-lbl'), fb = document.getElementById('copy-fallback'), fail = document.getElementById('copy-fail');
+            clearTimeout(copyTimer);
+            if (ok) {
+                btn.classList.add('is-copied'); btn.querySelector('svg').outerHTML = ICONS.ok;
+                lbl.textContent = cfg.copiedLabel; announce(cfg.copiedAnnounce); fb.hidden = true; fail.hidden = true;
+                copyTimer = setTimeout(() => {
+                    btn.classList.remove('is-copied'); btn.querySelector('svg').outerHTML = ICONS.copy; lbl.textContent = cfg.copyLabel;
+                }, 3000);
+            } else {
+                // Last resort: show the text so it can be selected by hand.
+                fb.value = text; fb.hidden = false; fail.hidden = false; announce(cfg.copyFailLabel);
+                fb.focus(); fb.select();
+                copyTimer = setTimeout(() => { lbl.textContent = cfg.copyLabel; }, 5000);
+            }
+        }
+
+        // Opens the Request Roadside Assistance page by pressing the course's own (hidden) lesson button,
+        // since Studio blocks can't change pages directly.
+        const DISPATCH_BUTTON_ID = '5a9e3c7b-2f64-4d18-b0a3-9c6e1f4d8b52';
+        function openDispatch() {
+            const code = "var b = document.querySelector('[data-button-id=\"" + DISPATCH_BUTTON_ID + "\"]'); if (b) { b.click(); return true; } return false;";
+            try { sdk.runOnHost({ code, callback: () => {} }); } catch (e) { /* outside Mighty */ }
+        }
+
+        document.addEventListener('click', e => {
+            if (e.target.closest('#copy')) return copyChecklist();
+            if (e.target.closest('#dispatch')) return openDispatch();
+            const head = e.target.closest('.step-head');
+            if (head) {
+                const i = Number(head.dataset.step);
+                open.has(i) ? open.delete(i) : open.add(i);
+                render();
+                document.querySelector(`.step-head[data-step="${i}"]`)?.focus();
+                if (open.size === STEPS.length) { try { sdk.markAsComplete(); } catch (err) { /* outside Mighty */ } }
+            }
+        });
+
+        render();
+        if (sdk && sdk.onSdkReady) sdk.onSdkReady(async () => {
+
+            // Day/Night mode: follow the course switch (live message), the saved mode, and ask the course on load.
+            const wmSetMode = m => document.documentElement.classList.toggle('wm-night', m === 'night');
+            try { sdk.onMessageFromHost({ messageType: 'WM_THEME', callback: p => wmSetMode(p && p.mode) }); } catch (e) { /* older host */ }
+            try { sdk.runOnHost({ code: "try { return localStorage.getItem('wm-theme'); } catch (e) { return null; }", callback: r => wmSetMode(r && typeof r === 'object' ? (r.result !== undefined ? r.result : r.value) : r) }); } catch (e) { /* outside Mighty */ }
+            try { sdk.sendMessageToHost({ messageType: 'WM_THEME_REQUEST', payload: {} }); } catch (e) { /* outside Mighty */ }
+            sdk.registerTracking({
+                completion: { description: 'Completes when the learner has opened all four steps' },
+                tracking: { description: 'No responses are recorded' }
+            });
+            const s = (await sdk.state.getState(DEFAULTS)) || {};
+            cfg = Object.assign({}, DEFAULTS);
+            for (const k of Object.keys(s)) if (s[k] !== undefined && s[k] !== null) cfg[k] = s[k];
+            render();
+        });
+    </script>
+
+
+</body></html>

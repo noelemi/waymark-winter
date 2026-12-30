@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Route Go/No-Go Checker</title>
+    
+    <style>
+        body {
+            font-family: var(--mighty-theme-body-font-family, system-ui, sans-serif);
+            font-size: var(--mighty-theme-body-font-size, 18px);
+            line-height: var(--mighty-theme-body-line-height, 1.5);
+            color: var(--mighty-theme-text-color, #111111);
+        }
+        .checker { display: flex; flex-direction: column; gap: 28px; }
+
+        /* Selector groups */
+        .group { border: 0; display: flex; flex-direction: column; gap: 10px; }
+        .group-label {
+            margin: 0;
+            display: flex; align-items: center; gap: 10px;
+            font-family: var(--mighty-theme-subheading-font-family, system-ui, sans-serif);
+            font-size: var(--mighty-theme-subheading-font-size, 21px);
+            font-weight: var(--mighty-theme-subheading-font-weight, 700);
+            line-height: var(--mighty-theme-subheading-line-height, 1.3);
+            color: var(--mighty-theme-subheading-color, var(--mighty-theme-text-color, #111111));
+        }
+        .step {
+            flex: none; display: inline-grid; place-items: center;
+            width: 30px; height: 30px; border-radius: 50%;
+            background: var(--mighty-theme-color, #E89651);
+            color: var(--mighty-theme-accent-contrast-color, #171717);
+            font-size: 16px; font-weight: 800;
+        }
+        /* Option B: one answer per row, photo on the left */
+        .pills { display: flex; flex-direction: column; gap: 8px; }
+
+        /* Pill: unselected = outline on the surface; selected = solid Ice Blue + check mark */
+        .pill {
+            position: relative;
+            display: flex; flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 0;
+            min-height: 68px; padding: 0; overflow: hidden; width: 100%; box-sizing: border-box;
+            border: 2px solid var(--mighty-theme-border-color, rgba(17, 17, 17, 0.25));
+            border-radius: var(--mighty-theme-corner-radius-large, 16px);
+            background: var(--mighty-theme-neutral-subtle-color, rgba(17, 17, 17, 0.04));
+            color: var(--mighty-theme-text-color, #111111);
+            font: inherit; font-size: 17px; font-weight: 700; line-height: 1.25; text-align: left;
+            cursor: pointer; touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
+        }
+        .pill:hover { border-color: var(--mighty-theme-text-muted-color, rgba(17, 17, 17, 0.6)); }
+        .pill:active { transform: scale(0.97); }
+        .pill .thumb { flex: none; width: 96px; align-self: stretch; background: #5E6B78; display: grid; place-items: center; color: #D1D9E0; }
+        .pill .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .pill .thumb svg { width: 26px; height: 26px; }
+        .pill .lbl { flex: 1; display: flex; align-items: center; padding: 10px 12px 10px 14px; }
+        .pill .check { display: none; flex: none; align-self: center; width: 22px; height: 22px; margin-right: 14px; }
+        .pill[aria-checked="true"] {
+            background: #CFE8F5; /* Waymark Ice Blue: selected state */
+            border-color: #CFE8F5;
+            color: #0F2945;      /* Winter Navy on Ice Blue: 11.6:1 */
+        }
+        .pill[aria-checked="true"] .check { display: block; }
+        /* Focus ring drawn inside the pill so the iframe edge can't clip it */
+        .pill:focus-visible { outline: 3px solid #E89651; outline-offset: -6px; }
+
+        /* Result card */
+        .result {
+            border-radius: var(--mighty-theme-corner-radius-large, 16px);
+            overflow: hidden;
+        }
+        .result.is-empty {
+            border: 2px dashed var(--mighty-theme-border-color, rgba(17, 17, 17, 0.3));
+            padding: 20px; text-align: center;
+            color: var(--mighty-theme-text-muted-color, #4b4b4b);
+        }
+        .empty-count { display: block; margin-top: 4px; font-weight: 700; color: var(--mighty-theme-text-color, #111111); }
+        .band { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
+        .band svg { flex: none; width: 34px; height: 34px; }
+        .headline {
+            font-family: var(--mighty-theme-heading-font-family, system-ui, sans-serif);
+            font-weight: var(--mighty-theme-heading-font-weight, 700);
+            font-size: 26px; /* large text: keeps white-on-Signal-Red at AA large */
+            line-height: 1.1; letter-spacing: 0.01em; text-transform: uppercase;
+            margin: 0;
+        }
+        .is-red .band   { background: #E13F24; color: #FFFFFF; }
+        .is-amber .band { background: #E89651; color: #171717; }
+        .is-green .band { background: #047857; color: #FFFFFF; }
+        /* White card body: maximum contrast in snow glare */
+        .body { background: #FFFFFF; color: #171717; padding: 16px 18px 18px; }
+        .actions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+        .actions li { display: flex; gap: 10px; align-items: flex-start; font-size: 17px; line-height: 1.45; }
+        .actions li svg { flex: none; width: 22px; height: 22px; margin-top: 2px; }
+        .is-red .actions svg   { color: #B91C1C; }
+        .is-amber .actions svg { color: #9A4A10; }
+        .is-green .actions svg { color: #047857; }
+        .why {
+            margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #E7E7E5;
+            font-size: 16px; color: #2B2B2B;
+        }
+        .why { display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+        .why p { margin: 0; }
+        .why .why-label { font-weight: 800; color: #171717; }
+        .basis { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #E7E7E5; font-size: 15px; line-height: 1.4; color: #3D3D3D; }
+        .basis svg { flex: none; width: 20px; height: 20px; color: #0F2945; }
+        .actions a { color: #0F2945; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+        .actions a:focus-visible { outline: 3px solid #E89651; outline-offset: 2px; border-radius: 2px; }
+        .note { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: #171717; }
+
+        /* Start over: course button style in Mighty Authoring, outline fallback elsewhere */
+        .btn {
+            width: 100%; min-height: 56px; padding: 12px 20px;
+            border: 2px solid currentColor;
+            border-radius: var(--mighty-theme-corner-radius-medium, 8px);
+            background: transparent;
+            color: var(--mighty-theme-text-color, #111111);
+            font: inherit; font-weight: 700; cursor: pointer;
+        }
+        .btn:where([data-mighty-button='primary']) { background: #E89651; color: #171717; border-color: transparent; }
+        .btn:where([data-mighty-button='secondary']) { background: #E7E7E5; color: #171717; border-color: transparent; }
+        .btn:focus-visible { outline: 3px solid #E89651; outline-offset: -6px; }
+        .btn[hidden] { display: none; }
+
+        /* ---------- Weather card (demo data) ---------- */
+        .wx-kicker { margin: 0 0 12px; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #0F2945; }
+        .wx { background: #FFFFFF; color: #171717; border-radius: var(--mighty-theme-corner-radius-large, 16px); padding: 16px 16px 18px; }
+        .wx-top { display: flex; align-items: center; gap: 14px; }
+        .wx-ico { flex: none; width: 64px; height: 64px; border-radius: 50%; background: #CFE8F5; color: #0F2945; display: grid; place-items: center; }
+        .wx-ico svg { width: 34px; height: 34px; }
+        .wx-temp { margin: 0; font-size: 42px; font-weight: 800; line-height: 1; color: #0F2945; }
+        .wx-cond { margin: 5px 0 0; font-size: 16px; line-height: 1.35; }
+        .wx-cond b { font-weight: 800; }
+        .wx-time { margin: 8px 0 12px; font-size: 13px; color: #5A5A5A; }
+        .wx-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .wx-stat { background: #F1F4F7; border-radius: 10px; padding: 8px 4px; text-align: center; }
+        .wx-stat svg { width: 22px; height: 22px; color: #0F2945; }
+        .wx-stat .v { display: block; font-size: 16px; font-weight: 800; line-height: 1.25; }
+        .wx-stat .k { display: block; font-size: 13px; color: #5A5A5A; }
+        .wx-alert { margin-top: 10px; border: 2px solid; border-radius: 12px; padding: 10px 12px; }
+        .wx-alert .t { display: flex; align-items: center; gap: 6px; margin: 0 0 3px; font-size: 16px; font-weight: 800; }
+        .wx-alert .t svg { flex: none; width: 20px; height: 20px; }
+        .wx-alert p { margin: 0; font-size: 15px; line-height: 1.45; }
+        .wx-alert.red { border-color: #B91C1C; } .wx-alert.red .t { color: #B91C1C; }
+        .wx-alert.amber { border-color: #B45309; } .wx-alert.amber .t { color: #92400E; }
+        .wx-alert.ok { border-color: #047857; background: #ECF8F2; color: #065F46; } .wx-alert.ok .t { color: #065F46; }
+
+        /* Intro + questions */
+        .intro-h { margin: 0 0 6px; font-family: var(--mighty-theme-heading-font-family, system-ui, sans-serif); font-weight: var(--mighty-theme-heading-font-weight, 700); font-size: 30px; line-height: 1.05; text-transform: uppercase; color: #FFFFFF; }
+        .intro-p { margin: 0; font-size: 17px; line-height: 1.45; color: #CFE8F5; }
+        .q-kicker { display: block; margin: 0 0 2px; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #CFE8F5; }
+        .reveal { animation: wmReveal .35s ease both; }
+        @keyframes wmReveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        @media (prefers-reduced-motion: reduce) { .pill { transition: none; } .pill:active { transform: none; } }
+    
+        /* ---------- Night mode (html.wm-night, set by the course's Day/Night switch) ---------- */
+        html.wm-night .pill:not([aria-checked="true"]) { background: #16202B; border-color: #2A3A4A; color: #E6EEF5; }
+        html.wm-night .pill .thumb img { filter: brightness(.82); }
+        html.wm-night .body { background: #16202B; color: #E6EEF5; }
+        html.wm-night .why { border-top-color: #2A3A4A; color: #C9D6E2; }
+        html.wm-night .why .why-label, html.wm-night .note { color: #E6EEF5; }
+        html.wm-night .is-red .actions svg { color: #FF8A73; }
+        html.wm-night .is-amber .actions svg { color: #F0B47A; }
+        html.wm-night .is-green .actions svg { color: #34D399; }
+        html.wm-night .basis { color: #C9D6E2; border-bottom-color: #2A3A4A; }
+        html.wm-night .basis svg { color: #CFE8F5; }
+        html.wm-night .actions a { color: #CFE8F5; }
+        html.wm-night .wx { background: #16202B; color: #E6EEF5; border: 1px solid #2A3A4A; }
+        html.wm-night .wx-temp { color: #CFE8F5; }
+        html.wm-night .wx-kicker { color: #9FB3C4; }
+        html.wm-night .wx-time, html.wm-night .wx-stat .k { color: #9FB3C4; }
+        html.wm-night .wx-stat { background: #1E2A36; }
+        html.wm-night .wx-stat svg { color: #CFE8F5; }
+        html.wm-night .wx-alert.red { border-color: #FF8A73; } html.wm-night .wx-alert.red .t { color: #FF8A73; }
+        html.wm-night .wx-alert.amber { border-color: #F0B47A; } html.wm-night .wx-alert.amber .t { color: #F0B47A; }
+        html.wm-night .wx-alert.ok { background: #12302A; border-color: #34D399; color: #C9F2E0; } html.wm-night .wx-alert.ok .t { color: #34D399; }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script><link id="mighty-course-fonts" rel="stylesheet" href="../../../../assets/fonts/fonts.css"></head>
+<body>
+    <div id="app" class="checker"></div>
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+
+        const ICONS = {
+            check: '<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+            stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 2.5h7.4l5.3 5.3v7.4l-5.3 5.3H8.3L3 15.2V7.8z"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke-linecap="round"/></svg>',
+            caution: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20.5h20z"/><path d="M12 10v4.5" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg>',
+            go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.3l3 3 6-6.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/></svg>',
+            snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5L4.9 17.5M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg>',
+            sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+            wind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10.5a2.5 2.5 0 1 0-2.5-2.5M3 12h15.5a2.5 2.5 0 1 1-2.5 2.5M3 16h8"/></svg>',
+            flakes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15.5a4.5 4.5 0 0 1-.6-8.96A5.5 5.5 0 0 1 17 7.5a4 4 0 0 1 .5 8"/><path d="M8 19h.01M12 17.5h.01M16 19h.01M10 21.5h.01M14 21.5h.01"/></svg>',
+            eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+            alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20.5h20z"/><path d="M12 10v4.5" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/></svg>',
+            okc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.3l3 3 6-6.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>'
+        };
+
+        // Option ids drive the logic; labels are display text.
+        const GROUPS = [
+            { key: 'pavement', labelKey: 'pavementLabel', options: [
+                { id: 'dry', label: 'Dry Road' },
+                { id: 'wet', label: 'Wet / Slush' },
+                { id: 'packed', label: 'Packed Snow' },
+                { id: 'ice', label: 'Black Ice / Glaze' } ] },
+            { key: 'weather', labelKey: 'weatherLabel', options: [
+                { id: 'clear', label: 'Clearing / Light' },
+                { id: 'steady', label: 'Steady Snow' },
+                { id: 'freezing', label: 'Freezing Rain / Whiteout' } ] },
+            { key: 'route', labelKey: 'routeLabel', options: [
+                { id: 'plowed', label: 'Plowed Highway' },
+                { id: 'congestion', label: 'Heavy Congestion' },
+                { id: 'rural', label: 'Rural / Mountain Pass' } ] }
+        ];
+        // Dry Road only fits the all-clear sample; the storm sample keeps the original three road answers.
+        const optionsOf = g => g.options.filter(o => !(g.key === 'pavement' && o.id === 'dry' && SAMPLE.key === 'storm'));
+        const labelOf = (g, id) => GROUPS.find(x => x.key === g).options.find(o => o.id === id).label;
+
+        const DEFAULTS = {
+            pavementLabel: 'Pavement condition',
+            weatherLabel: 'Weather forecast',
+            routeLabel: 'Route and traffic',
+            emptyPrompt: 'Tap one option in each row to see your result.',
+            redHeadline: 'DO NOT TRAVEL: Severe Hazard',
+            redActions: 'Delay your trip until road crews treat pavement and visibility improves.\nIf already driving, exit safely at the next commercial stop or service plaza.\nShare your itinerary and ETA with an emergency contact before moving.',
+            amberHeadline: 'CAUTION: High Delay & Skid Risk',
+            amberActions: 'Delay departure if you can, until plows have treated main roads. [Check your state’s 511](https://www.fhwa.dot.gov/trafficinfo/) road conditions first.\nIncrease following distance to 8–10 seconds and don’t use cruise control.\nVerify your winter emergency kit and fuel level (at least half full) before leaving.',
+            greenHeadline: 'GO: Standard Winter Precautions',
+            greenActions: 'Slow down on bridges, overpasses and shaded spots. They ice over before the rest of the road.\nKeep headlights on low beam and clear all snow/ice from windows and sensors.\nKeep your phone charged so you can call Waymark Roadside or request Roadside Assistance if you need help.',
+            whyIce: 'Black ice is a thin, clear layer of ice that’s hard to see. The road looks wet, but your tires can’t grip it.',
+            whyFreezing: 'Even a little freezing rain can coat the road in solid ice, especially on bridges. Whiteouts can cut visibility to almost nothing.',
+            whyPackedRural: 'Packed snow is hard to control on steep grades and curves. On remote roads, help can be hours away.',
+            whyPacked: 'Packed snow is slick, so your tires grip less. Stopping takes longer and steering is harder.',
+            whySteady: 'Snow that keeps falling keeps covering the road, so your tires grip less and you need more room to stop.',
+            whyCongestion: 'Stop-and-go traffic on slick roads means a lot of braking. If traffic stalls, you may need extra fuel to stay warm.',
+            whyRural: 'Remote routes and mountain passes have fewer services, and help can be hours away. Some passes also require tire chains.',
+            whyGreen: 'Most weather-related crashes happen on wet pavement, so stay alert even when conditions seem mild.',
+            whyGreenDry: 'A dry road can still hide patches of ice, especially at night or early in the morning.',
+            photo_dry: { url: 'https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/ef760427-5a66-4ba4-85a0-5349ae2c8e20.jpg', altText: 'Dry winter highway with snow on the roadside', assetKey: 'route-photo-dry', filename: 'route-dry.jpg', assetType: 'image' },
+            photo_wet: null, photo_packed: null, photo_ice: null,
+            photo_clear: null, photo_steady: null, photo_freezing: null,
+            photo_plowed: null, photo_congestion: null, photo_rural: null,
+            wxKicker: 'Current weather',
+            wxUpdated: 'Updated',
+            wxFeels: 'Feels like',
+            wxWind: 'Wind', wxGusts: 'Gusts', wxSnow: 'Snowfall', wxVis: 'Visibility',
+            stormTemp: '5°F', stormCond: 'Steady snow', stormFeels: '-21°F', stormWind: '35 mph', stormGust: '50', stormSnow: '1 in/hr', stormVis: '1 mi',
+            clearTemp: '42°F', clearCond: 'Clear', clearFeels: '39°F', clearWind: '5 mph', clearGust: '10', clearSnow: 'None', clearVis: '10 mi',
+            frostTitle: 'Frostbite risk',
+            frostText: 'Cover all your skin before you step outside, including your ears, nose and fingers. Exposed skin can freeze in about 30 minutes.',
+            windTitle: 'High winds',
+            windText: 'Slow down and keep both hands on the wheel. Give trucks, buses and trailers extra room, since a strong gust can tip them.',
+            clearTitle: 'All clear',
+            clearText: 'No weather warnings right now. Conditions can change fast, so check again before you leave.',
+            introHeading: 'Is your road safe?',
+            introLine: 'Answer two questions about your road and route to see if it’s safe to drive.',
+            qWord: 'Question',
+            q1Label: 'What does the road look like?',
+            q2Label: 'What kind of route is it?',
+            resultBasis: 'Based on current weather: {weather}, plus your road and route.',
+            resetLabel: 'Start over',
+            resetButtonStyle: 'tertiary'
+        };
+
+        // Demo weather: two samples that alternate on each visit (portfolio piece; not live data).
+        const SAMPLES = {
+            storm: { key: 'storm', icon: 'snow', weather: 'steady', alerts: ['frost', 'wind'] },
+            clear: { key: 'clear', icon: 'sun', weather: 'clear', alerts: [] }
+        };
+        let sampleKey = 'storm';
+        try {
+            const last = localStorage.getItem('wm-weather-sample');
+            sampleKey = last === 'storm' ? 'clear' : 'storm';
+            localStorage.setItem('wm-weather-sample', sampleKey);
+        } catch (e) { /* storage unavailable: show the storm sample */ }
+        const SAMPLE = SAMPLES[sampleKey];
+        const updatedAt = (() => {
+            const d = new Date(); d.setMinutes(d.getMinutes() < 30 ? 0 : 30, 0, 0);
+            try { return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; }
+        })();
+
+        const pick = { pavement: null, weather: SAMPLE.weather, route: null };
+        let revealed = false;
+        let cfg = DEFAULTS;
+        let lastVerdict = null;
+
+        // Reasons are explainer keys, listed most severe first. The card shows at most two.
+        function evaluate(p) {
+            const n = Object.values(p).filter(Boolean).length;
+            const red = [];
+            if (p.pavement === 'ice') red.push('whyIce');
+            if (p.weather === 'freezing') red.push('whyFreezing');
+            if (p.pavement === 'packed' && p.route === 'rural') red.push('whyPackedRural');
+            if (red.length) return { level: 'red', reasons: red, n };
+
+            const amber = [];
+            if (p.pavement === 'packed') amber.push('whyPacked');
+            if (p.weather === 'steady') amber.push('whySteady');
+            if (p.route === 'congestion') amber.push('whyCongestion');
+            // Gap rule: a rural / mountain pass with otherwise mild conditions.
+            const mild = p.pavement === 'wet' || p.pavement === 'dry';
+            if (n === 3 && mild && p.weather === 'clear' && p.route === 'rural') amber.push('whyRural');
+            if (amber.length) return { level: 'amber', reasons: amber, n };
+
+            if (mild && p.weather === 'clear' && p.route === 'plowed') return { level: 'green', reasons: [p.pavement === 'dry' ? 'whyGreenDry' : 'whyGreen'], n };
+            return { level: null, reasons: [], n };
+        }
+
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+        // Escapes the text, then turns [words](https://link) into a link that opens in a new tab.
+        const linkify = s => esc(s).replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (m, txt, url) => `<a href="${url}" target="_blank" rel="noopener">${txt}<span class="sr-only"> (opens in a new tab)</span></a>`);
+
+        function weatherHtml() {
+            const s = SAMPLE.key;
+            const v = k => esc(cfg[s + k]);
+            const alerts = SAMPLE.alerts.length
+                ? SAMPLE.alerts.map(a => `<div class="wx-alert ${a === 'frost' ? 'red' : 'amber'}"><p class="t">${ICONS.alert}<span>${esc(cfg[a + 'Title'])}</span></p><p>${esc(cfg[a + 'Text'])}</p></div>`).join('')
+                : `<div class="wx-alert ok"><p class="t">${ICONS.okc}<span>${esc(cfg.clearTitle)}</span></p><p>${esc(cfg.clearText)}</p></div>`;
+            return `
+                <section aria-labelledby="wx-h">
+                    <div class="wx">
+                        <h2 class="wx-kicker" id="wx-h">${esc(cfg.wxKicker)}</h2>
+                        <div class="wx-top">
+                            <span class="wx-ico">${ICONS[SAMPLE.icon]}</span>
+                            <div>
+                                <p class="wx-temp">${v('Temp')}</p>
+                                <p class="wx-cond">${v('Cond')} · ${esc(cfg.wxFeels)} <b>${v('Feels')}</b></p>
+                            </div>
+                        </div>
+                        <p class="wx-time">${updatedAt ? `${esc(cfg.wxUpdated)} ${esc(updatedAt)}` : ''}</p>
+                        <div class="wx-stats">
+                            <div class="wx-stat">${ICONS.wind}<span class="v">${v('Wind')}</span><span class="k">${esc(cfg.wxGusts)} ${v('Gust')}</span><span class="sr-only"> (${esc(cfg.wxWind)})</span></div>
+                            <div class="wx-stat">${ICONS.flakes}<span class="v">${v('Snow')}</span><span class="k">${esc(cfg.wxSnow)}</span></div>
+                            <div class="wx-stat">${ICONS.eye}<span class="v">${v('Vis')}</span><span class="k">${esc(cfg.wxVis)}</span></div>
+                        </div>
+                        ${alerts}
+                    </div>
+                </section>`;
+        }
+
+        function questionHtml(g, n, label, extra) {
+            return `
+                <div class="group${extra || ''}" role="radiogroup" aria-labelledby="lbl-${g.key}" id="grp-${g.key}">
+                    <h3 class="group-label" id="lbl-${g.key}"><span><span class="q-kicker">${esc(cfg.qWord)} ${n}</span>${esc(label)}</span></h3>
+                    <div class="pills">
+                        ${optionsOf(g).map((o, oi) => {
+                            const on = pick[g.key] === o.id;
+                            const tab = on || (!pick[g.key] && oi === 0) ? 0 : -1;
+                            const ph = cfg['photo_' + o.id];
+                            const thumb = ph && ph.url
+                                ? `<span class="thumb"><img src="${esc(ph.url)}" alt="" decoding="async"></span>`
+                                : `<span class="thumb">${ICONS.photo}</span>`;
+                            return `<button type="button" class="pill" role="radio" aria-checked="${on}" tabindex="${tab}" data-group="${g.key}" data-id="${o.id}">${thumb}<span class="lbl">${esc(o.label)}</span>${ICONS.check}</button>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function render(animateQ2) {
+            const app = document.getElementById('app');
+            const pav = GROUPS.find(g => g.key === 'pavement');
+            const rte = GROUPS.find(g => g.key === 'route');
+            app.innerHTML = weatherHtml() + `
+                <div>
+                    <h2 class="intro-h">${esc(cfg.introHeading)}</h2>
+                    <p class="intro-p">${esc(cfg.introLine)}</p>
+                </div>` +
+                questionHtml(pav, 1, cfg.q1Label) +
+                (pick.pavement ? questionHtml(rte, 2, cfg.q2Label, animateQ2 ? ' reveal' : '') : '') + `
+                <div id="result" aria-live="polite" aria-atomic="true"></div>
+                <div id="q2-live" class="sr-only" aria-live="polite"></div>
+                <button type="button" class="btn" id="reset" data-mighty-button="${esc(cfg.resetButtonStyle || 'tertiary')}" hidden>${esc(cfg.resetLabel)}</button>`;
+            renderResult();
+        }
+
+        function renderResult() {
+            const r = evaluate(pick);
+            const box = document.getElementById('result');
+            document.getElementById('reset').hidden = !pick.pavement;
+            if (!pick.pavement || !pick.route || !r.level) { box.className = ''; box.innerHTML = ''; return; }
+            const meta = {
+                red: { word: 'Stop', icon: ICONS.stop, head: 'redHeadline', acts: 'redActions' },
+                amber: { word: 'Caution', icon: ICONS.caution, head: 'amberHeadline', acts: 'amberActions' },
+                green: { word: 'Go', icon: ICONS.go, head: 'greenHeadline', acts: 'greenActions' }
+            }[r.level];
+            const note = '';
+            const whyLabel = r.level === 'green' ? 'Stay alert:' : 'Why it’s risky:';
+            const why = `<div class="why"><p class="why-label">${whyLabel}</p>${r.reasons.slice(0, 2).map(k => `<p data-form-key="${k}">${esc(cfg[k])}</p>`).join('')}</div>`;
+            box.className = `result is-${r.level}`;
+            box.innerHTML = `
+                <div class="band">${meta.icon}<div><span class="sr-only">${meta.word}: </span><h2 class="headline" data-form-key="${meta.head}">${esc(cfg[meta.head])}</h2></div></div>
+                <div class="body">
+                    <ul class="actions">${lines(cfg[meta.acts]).map(a => `<li>${ICONS.arrow}<span>${linkify(a)}</span></li>`).join('')}</ul>
+                    ${why}${note ? `<p class="note">${note}</p>` : ''}
+                </div>`;
+            {
+                sdk.markAsComplete();
+                if (lastVerdict !== r.level + JSON.stringify(pick)) track(r);
+            }
+            lastVerdict = r.level + JSON.stringify(pick);
+        }
+
+        async function track(r) {
+            try {
+                if (!sdk.tracking?.isAvailable) return;
+                const resp = GROUPS.filter(g => pick[g.key]).map(g => `${g.key}_${pick[g.key]}`);
+                await sdk.tracking.upsertInteraction({
+                    interactionId: 'route_check',
+                    type: 'choice',
+                    description: 'Check My Route: conditions selected and verdict shown',
+                    choices: GROUPS.flatMap(g => g.options.map(o => ({ id: `${g.key}_${o.id}`, description: o.label }))),
+                    response: resp,
+                    result: 'neutral',
+                    learnerResponseDescription: `Verdict: ${r.level}`
+                });
+            } catch (e) { /* tracking is optional */ }
+        }
+
+        function select(group, id) {
+            const first = group === 'pavement' && !revealed;
+            pick[group] = id;
+            if (first) revealed = true;
+            render(first);
+            const btn = document.querySelector(`.pill[data-group="${group}"][data-id="${id}"]`);
+            btn && btn.focus({ preventScroll: true });
+            if (first) {
+                const live = document.getElementById('q2-live');
+                if (live) setTimeout(() => { live.textContent = `${cfg.qWord} 2 added below: ${cfg.q2Label}`; }, 50);
+                const q2 = document.getElementById('grp-route');
+                if (q2) setTimeout(() => { try { q2.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) { /* ignore */ } }, 60);
+            }
+            if (group === 'route' && pick.pavement) {
+                const res = document.getElementById('result');
+                if (res) setTimeout(() => { try { res.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { /* ignore */ } }, 60);
+            }
+        }
+
+        document.addEventListener('click', e => {
+            const pill = e.target.closest('.pill');
+            if (pill) return select(pill.dataset.group, pill.dataset.id);
+            if (e.target.closest('#reset')) {
+                pick.pavement = pick.route = null;
+                revealed = false;
+                lastVerdict = null;
+                render();
+                document.querySelector('.pill')?.focus();
+            }
+        });
+
+        // Radio-group keyboard pattern: arrows move and select within a group.
+        document.addEventListener('keydown', e => {
+            const pill = e.target.closest('.pill');
+            if (!pill) return;
+            const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'];
+            if (!keys.includes(e.key)) return;
+            e.preventDefault();
+            const rtl = document.documentElement.dir === 'rtl';
+            const g = GROUPS.find(x => x.key === pill.dataset.group);
+            const opts = optionsOf(g);
+            const i = opts.findIndex(o => o.id === pill.dataset.id);
+            let fwd = e.key === 'ArrowDown' || e.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+            let back = e.key === 'ArrowUp' || e.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
+            let j = i;
+            if (e.key === 'Home') j = 0; else if (e.key === 'End') j = opts.length - 1;
+            else if (fwd) j = (i + 1) % opts.length; else if (back) j = (i - 1 + opts.length) % opts.length;
+            select(g.key, opts[j].id);
+        });
+
+        sdk.onSdkReady(async () => {
+
+            // Day/Night mode: follow the course switch (live message), the saved mode, and ask the course on load.
+            const wmSetMode = m => document.documentElement.classList.toggle('wm-night', m === 'night');
+            try { sdk.onMessageFromHost({ messageType: 'WM_THEME', callback: p => wmSetMode(p && p.mode) }); } catch (e) { /* older host */ }
+            try { sdk.runOnHost({ code: "try { return localStorage.getItem('wm-theme'); } catch (e) { return null; }", callback: r => wmSetMode(r && typeof r === 'object' ? (r.result !== undefined ? r.result : r.value) : r) }); } catch (e) { /* outside Mighty */ }
+            try { sdk.sendMessageToHost({ messageType: 'WM_THEME_REQUEST', payload: {} }); } catch (e) { /* outside Mighty */ }
+            sdk.registerTracking({
+                completion: { description: 'Completes when the learner reaches a full verdict (or a Do Not Travel result)' },
+                tracking: { description: 'Records the selected conditions and the verdict shown' }
+            });
+            const saved = (await sdk.state.getState(DEFAULTS)) || {};
+            cfg = Object.assign({}, DEFAULTS);
+            for (const k of Object.keys(saved)) if (saved[k] !== undefined) cfg[k] = saved[k];
+            render();
+        });
+    </script>
+
+
+</body></html>

@@ -1,0 +1,242 @@
+{
+    "version": 1,
+    "name": "What's in My Trunk?",
+    "formElements": [
+        {
+            "type": "panel",
+            "headerTitle": "Header and buttons",
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "title",
+                    "label": "Title"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "subtitle",
+                    "label": "Subtext",
+                    "rows": 2
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "counter",
+                    "label": "Card counter",
+                    "helperText": "{n} and {total} are filled in automatically."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "noLabel",
+                    "label": "✕ button (screen reader label)"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "yesLabel",
+                    "label": "✓ button (screen reader label)"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Card 1",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "asset-input",
+                    "formKey": "photo1",
+                    "label": "Photo (16:9 landscape)",
+                    "accept": "image/*",
+                    "supports": [
+                        "altText"
+                    ],
+                    "helperText": "Landscape photos work best. The card crops to 16:9."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "name1",
+                    "label": "Item name"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "tip1",
+                    "label": "Survival tip (shown in the summary)",
+                    "rows": 3
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Card 2",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "asset-input",
+                    "formKey": "photo2",
+                    "label": "Photo (16:9 landscape)",
+                    "accept": "image/*",
+                    "supports": [
+                        "altText"
+                    ],
+                    "helperText": "Landscape photos work best. The card crops to 16:9."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "name2",
+                    "label": "Item name"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "tip2",
+                    "label": "Survival tip (shown in the summary)",
+                    "rows": 3
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Card 3",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "asset-input",
+                    "formKey": "photo3",
+                    "label": "Photo (16:9 landscape)",
+                    "accept": "image/*",
+                    "supports": [
+                        "altText"
+                    ],
+                    "helperText": "Landscape photos work best. The card crops to 16:9."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "name3",
+                    "label": "Item name"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "tip3",
+                    "label": "Survival tip (shown in the summary)",
+                    "rows": 3
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Card 4",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "asset-input",
+                    "formKey": "photo4",
+                    "label": "Photo (16:9 landscape)",
+                    "accept": "image/*",
+                    "supports": [
+                        "altText"
+                    ],
+                    "helperText": "Landscape photos work best. The card crops to 16:9."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "name4",
+                    "label": "Item name"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "tip4",
+                    "label": "Survival tip (shown in the summary)",
+                    "rows": 3
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Card 5",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "asset-input",
+                    "formKey": "photo5",
+                    "label": "Photo (16:9 landscape)",
+                    "accept": "image/*",
+                    "supports": [
+                        "altText"
+                    ],
+                    "helperText": "Landscape photos work best. The card crops to 16:9."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "name5",
+                    "label": "Item name"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "tip5",
+                    "label": "Survival tip (shown in the summary)",
+                    "rows": 3
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Card 6",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "asset-input",
+                    "formKey": "photo6",
+                    "label": "Photo (16:9 landscape)",
+                    "accept": "image/*",
+                    "supports": [
+                        "altText"
+                    ],
+                    "helperText": "Landscape photos work best. The card crops to 16:9."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "name6",
+                    "label": "Item name"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "tip6",
+                    "label": "Survival tip (shown in the summary)",
+                    "rows": 3
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Summary",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "scoreLabel",
+                    "label": "Line under the score"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "listLabel",
+                    "label": "Action list label"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "zeroMessage",
+                    "label": "Message when 0 items",
+                    "rows": 3
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "resetLabel",
+                    "label": "Reset link"
+                }
+            ]
+        }
+    ]
+}

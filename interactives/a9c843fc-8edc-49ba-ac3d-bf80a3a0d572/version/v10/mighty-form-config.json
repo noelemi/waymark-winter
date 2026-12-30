@@ -1,0 +1,204 @@
+{
+    "version": 1,
+    "name": "Stranded Survival Protocol",
+    "formElements": [
+        {
+            "type": "panel",
+            "headerTitle": "Emergency bar",
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "helpHeading",
+                    "label": "Heading"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "waymarkLabel",
+                    "label": "Waymark button label"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "waymarkNumber",
+                    "label": "Number shown"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "waymarkDial",
+                    "label": "Number dialed",
+                    "helperText": "Digits only, e.g. 18005559296."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "dispatchLine",
+                    "label": "Request prompt"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "dispatchLabel",
+                    "label": "Request link label",
+                    "helperText": "Opens the Request Roadside Assistance page."
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "nineLine",
+                    "label": "911 prompt"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "nineLabel",
+                    "label": "911 button label"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Carbon monoxide warning",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "coTitle",
+                    "label": "Title"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "coLines",
+                    "label": "Steps",
+                    "rows": 5,
+                    "helperText": "One step per line."
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Steps header and copy",
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "stepsHeading",
+                    "label": "Heading"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "copyLabel",
+                    "label": "Copy button label"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "copiedLabel",
+                    "label": "After copying (button)"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "copiedAnnounce",
+                    "label": "After copying (screen readers)"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "copyFailLabel",
+                    "label": "If copying fails"
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Step 1",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "s1Title",
+                    "label": "Title"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "s1Body",
+                    "label": "Body",
+                    "rows": 4
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Step 2",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "s2Title",
+                    "label": "Title"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "s2Body",
+                    "label": "Body",
+                    "rows": 4
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Step 3",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "s3Title",
+                    "label": "Title"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "s3Body",
+                    "label": "Body",
+                    "rows": 4
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Step 4",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "text-input",
+                    "formKey": "s4Title",
+                    "label": "Title"
+                },
+                {
+                    "type": "textarea-input",
+                    "formKey": "s4Body",
+                    "label": "Body",
+                    "rows": 4
+                }
+            ]
+        },
+        {
+            "type": "panel",
+            "headerTitle": "Copied checklist",
+            "expandable": true,
+            "collapsed": true,
+            "formElements": [
+                {
+                    "type": "message",
+                    "message": "The copied text is built from the fields above. These two lines are added at the top.",
+                    "appearance": "neutral"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "locationLine",
+                    "label": "Location line"
+                },
+                {
+                    "type": "text-input",
+                    "formKey": "copyHeader",
+                    "label": "Title line"
+                }
+            ]
+        }
+    ]
+}

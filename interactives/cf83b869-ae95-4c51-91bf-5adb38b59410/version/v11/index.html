@@ -1,0 +1,877 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Kit Quiz</title>
+    
+    <style>
+        :root { color-scheme: light; }
+        body {
+            margin: 0;
+            font-family: var(--mighty-theme-body-font-family, system-ui, sans-serif);
+            font-size: var(--mighty-theme-body-font-size, 18px);
+            line-height: 1.5;
+            color: #FFFFFF; /* the block sits on the navy page */
+        }
+        button, input { font: inherit; }
+        button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        .hd {
+            font-family: var(--mighty-theme-heading-font-family, system-ui, sans-serif);
+            font-weight: var(--mighty-theme-heading-font-weight, 700);
+            text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.1; margin: 0;
+        }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        #app { display: flex; flex-direction: column; gap: 16px; }
+
+        /* ---------- Question screens ---------- */
+        .progress-top { display: flex; flex-direction: column; gap: 8px; }
+        .qcount { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #CFE8F5; }
+        .track { height: 8px; border-radius: 4px; background: rgba(207, 232, 245, 0.22); overflow: hidden; }
+        .track > div { height: 100%; border-radius: 4px; background: #E89651; transition: width .25s ease; }
+        .q { margin: 4px 0 0; font-size: 24px; font-weight: 800; line-height: 1.25; color: #FFFFFF; outline: none; }
+        .sub { margin: 6px 0 0; font-size: 18px; font-weight: 800; color: #FFFFFF; }
+        fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+        legend { padding: 0; }
+        .opts { display: flex; flex-direction: column; gap: 10px; }
+        .opts.two { display: grid; grid-template-columns: 1fr 1fr; }
+        .opts.three { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+        .opt { position: relative; display: block; }
+        .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+        .card {
+            display: flex; align-items: center; gap: 14px; min-height: 60px; box-sizing: border-box; height: 100%;
+            padding: 12px 16px; border-radius: 14px; background: #FFFFFF; color: #171717;
+            border: 2px solid transparent; cursor: pointer; font-size: 17px; font-weight: 700; line-height: 1.3;
+            transition: background-color .15s ease, border-color .15s ease;
+        }
+        .opts.two .card, .opts.three .card { justify-content: center; text-align: center; gap: 10px; padding: 12px 10px; }
+        .mark {
+            flex: none; width: 26px; height: 26px; box-sizing: border-box; display: grid; place-items: center;
+            border: 2.5px solid #5A5A5A; background: #FFFFFF; color: transparent;
+        }
+        .mark.round { border-radius: 50%; }
+        .mark.square { border-radius: 7px; }
+        .mark svg { width: 18px; height: 18px; }
+        .opt input:checked + .card { background: #CFE8F5; color: #0F2945; border-color: #0F2945; }
+        .opt input:checked + .card .mark { background: #0F2945; border-color: #0F2945; color: #FFFFFF; }
+        .opt input:focus-visible + .card { outline: 3px solid #E89651; outline-offset: 2px; }
+
+        /* Compact nav: text Back link on the left, small Continue button on the right */
+        .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+        .nav.solo { justify-content: flex-end; }
+        .nav .btn { min-height: 48px; padding: 0 20px; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; }
+        .nav .btn svg { width: 18px; height: 18px; flex: none; }
+        .nav .btn-primary { min-width: 150px; justify-content: center; }
+        .nav .btn-back { padding: 0 8px 0 2px; margin-left: -2px; border: 0; color: #FFFFFF; }
+        .btn {
+            min-height: 56px; padding: 12px 18px; border-radius: var(--mighty-theme-corner-radius-medium, 8px);
+            font-size: 18px; font-weight: 700; cursor: pointer; border: 2px solid transparent;
+        }
+        .btn-primary { background: #E89651; color: #171717; }
+        .btn-primary[aria-disabled="true"] { background: #2A4562; color: #B8CCDC; cursor: not-allowed; }
+        html.wm-night .btn-primary[aria-disabled="true"] { background: #1E2A36; color: #9FB3C4; }
+        .btn-back { background: transparent; color: #FFFFFF; border-color: #CFE8F5; }
+        .btn:focus-visible { outline: 3px solid #E89651; outline-offset: 3px; }
+        .need { margin: 0; font-size: 15px; color: #CFE8F5; min-height: 0; }
+        .need:empty { display: none; }
+
+        /* ---------- Result ---------- */
+        .res-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .res-title { font-size: 30px; line-height: 1; color: #FFFFFF; outline: none; }
+        .for { margin: -6px 0 0; font-size: 16px; color: #CFE8F5; }
+        /* Visible pill is 34px tall; the button stays 48px tall so it's easy to tap. */
+        .copy {
+            flex: none; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 5px;
+            min-height: 48px; padding: 0 12px; border: 0; background: transparent; box-sizing: border-box;
+            color: #FFFFFF; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer;
+        }
+        .copy::before {
+            content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 7px; bottom: 7px;
+            border: 1.5px solid #CFE8F5; border-radius: 999px; transition: background-color .15s ease, border-color .15s ease;
+        }
+        .copy svg { width: 16px; height: 16px; }
+        .copy.is-copied { color: #0F2945; }
+        .copy.is-copied::before { background: #34D399; border-color: #34D399; }
+        .copy:focus-visible { outline: none; }
+        .copy:focus-visible::before { box-shadow: 0 0 0 3px #E89651; }
+        .copy-fail { margin: 0; font-size: 15px; line-height: 1.4; color: #CFE8F5; }
+        .copy-fallback { width: 100%; box-sizing: border-box; min-height: 180px; border-radius: 10px; border: 0; padding: 10px; font: 14px/1.4 system-ui, sans-serif; color: #171717; }
+        [hidden] { display: none !important; }
+
+        .panel { border-radius: var(--mighty-theme-corner-radius-large, 16px); background: #FFFFFF; color: #171717; overflow: hidden; }
+        .panel-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+        /* Collapsible category header (same pattern as I'm Stranded) */
+        .acc-head {
+            width: 100%; min-height: 64px; display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+            border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer;
+        }
+        .acc-head:focus-visible { outline: 3px solid #E89651; outline-offset: -4px; }
+        .chev { flex: none; width: 26px; height: 26px; color: #0F2945; transition: transform .2s ease; }
+        .acc-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
+        .acc-body > :first-child { border-top: 1px solid #E7E7E5; }
+        .steps li:first-child, .notes li:first-child { border-top: 0; }
+        .panel-name { flex: 1; font-size: 22px; color: #0F2945; }
+        .cat-count { flex: none; padding: 4px 10px; border-radius: 999px; background: #E7E7E5; color: #171717; font-size: 14px; font-weight: 800; white-space: nowrap; }
+        .cat-count.is-full { background: #047857; color: #FFFFFF; }
+
+        .packed { padding: 14px 16px 16px; }
+        .count { margin: 0 0 10px; font-size: 20px; line-height: 1.3; color: #5A5A5A; }
+        .count .num { font-weight: 800; color: #0F2945; }
+        .bar { height: 12px; border-radius: 6px; background: #E7E7E5; overflow: hidden; }
+        .bar > div { height: 100%; border-radius: 6px; background: #E89651; transition: width .25s ease; }
+        .packed.is-done { background: #047857; color: #FFFFFF; }
+        .packed.is-done .count, .packed.is-done .count .num { color: #FFFFFF; }
+        .packed.is-done .bar { background: rgba(255, 255, 255, 0.3); }
+        .packed.is-done .bar > div { background: #FFFFFF; }
+        .done-line { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-weight: 800; font-size: 17px; }
+        .done-line svg { width: 24px; height: 24px; }
+
+        /* Before you go: icon steps */
+        .steps { list-style: none; margin: 0; padding: 0 16px 6px; }
+        .steps li { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E7E7E5; }
+        .ico { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #CFE8F5; color: #0F2945; }
+        .ico svg { width: 22px; height: 22px; }
+        .st-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .st-name { font-size: 17px; font-weight: 800; line-height: 1.3; }
+        .tip { font-size: 15px; line-height: 1.45; color: #3D3D3D; }
+
+        /* Checklist rows: the whole row is the checkbox */
+        .item {
+            width: 100%; display: flex; gap: 12px; align-items: flex-start; min-height: 64px;
+            padding: 14px 16px; border: 0; border-top: 1px solid #E7E7E5; background: #FFFFFF; color: #171717;
+            cursor: pointer; text-align: left;
+        }
+        .item:focus-visible { outline: 3px solid #E89651; outline-offset: -4px; }
+        .box {
+            flex: none; width: 30px; height: 30px; margin-top: 1px; box-sizing: border-box; display: grid; place-items: center;
+            border: 2.5px solid #5A5A5A; border-radius: 8px; background: #FFFFFF; color: transparent;
+            transition: background-color .15s ease, border-color .15s ease;
+        }
+        .box svg { width: 20px; height: 20px; }
+        .item[aria-checked="true"] { background: #F2F8F5; }
+        .item[aria-checked="true"] .box { background: #047857; border-color: #047857; color: #FFFFFF; }
+        .item-text { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .item-name { font-size: 17px; font-weight: 800; line-height: 1.3; }
+        .qty { white-space: nowrap; }
+        .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag { padding: 1px 8px; border-radius: 999px; background: #CFE8F5; color: #0F2945; font-size: 12px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
+        .thumb { flex: none; width: 48px; height: 48px; border-radius: 8px; overflow: hidden; background: #E7E7E5; }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        /* Good to know */
+        .notes { list-style: none; margin: 0; padding: 0 16px 6px; }
+        .notes li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E7E7E5; font-size: 16px; line-height: 1.45; }
+        .notes svg { flex: none; width: 22px; height: 22px; margin-top: 1px; color: #B45309; }
+        .notes b { display: block; font-size: 17px; color: #171717; }
+
+        .btn-retake { width: 100%; background: transparent; color: #FFFFFF; border-color: #CFE8F5; margin-top: 4px; }
+
+        @media (prefers-reduced-motion: reduce) { .chev, .track > div, .bar > div, .box, .card { transition: none; } }
+
+        /* ---------- Night mode (html.wm-night, set by the course's Day/Night switch) ---------- */
+        html.wm-night .card { background: #16202B; color: #E6EEF5; border-color: #2A3A4A; }
+        html.wm-night .mark { background: transparent; border-color: #9FB3C4; }
+        html.wm-night .opt input:checked + .card { background: #CFE8F5; color: #07111C; border-color: #CFE8F5; }
+        html.wm-night .opt input:checked + .card .mark { background: #07111C; border-color: #07111C; }
+        html.wm-night .panel { background: #16202B; color: #E6EEF5; border: 1px solid #2A3A4A; }
+        html.wm-night .panel-name { color: #CFE8F5; }
+        html.wm-night .chev { color: #CFE8F5; }
+        html.wm-night .acc-body > :first-child { border-top-color: #2A3A4A; }
+        html.wm-night .cat-count:not(.is-full) { background: #2A3A4A; color: #E6EEF5; }
+        html.wm-night .packed:not(.is-done) .count { color: #9FB3C4; }
+        html.wm-night .packed:not(.is-done) .count .num { color: #CFE8F5; }
+        html.wm-night .packed:not(.is-done) .bar { background: #2A3A4A; }
+        html.wm-night .steps li, html.wm-night .notes li, html.wm-night .item { border-top-color: #2A3A4A; }
+        html.wm-night .item { background: #16202B; color: #E6EEF5; }
+        html.wm-night .item[aria-checked="true"] { background: #12302A; }
+        html.wm-night .item:not([aria-checked="true"]) .box { background: transparent; border-color: #9FB3C4; }
+        html.wm-night .tip { color: #C9D6E2; }
+        html.wm-night .notes b { color: #E6EEF5; }
+        html.wm-night .notes svg { color: #FBBF24; }
+        html.wm-night .thumb { background: #2A3A4A; }
+        html.wm-night .thumb img { filter: brightness(.85); }
+    </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script><link id="mighty-course-fonts" rel="stylesheet" href="../../../../assets/fonts/fonts.css"></head>
+<body>
+    <div id="app"></div>
+    <div id="live" class="sr-only" aria-live="polite"></div>
+    <script>
+        const sdk = window.mightyInteractiveSdk;
+        const DEFAULTS = {
+        "questionWord": "Question",
+        "ofWord": "of",
+        "q_trip": "How long is your trip?",
+        "q_cond": "What winter conditions do you expect?",
+        "q_people": "How many people will be traveling, including you?",
+        "q_group": "Is anyone in your group…",
+        "q_car": "What are you driving?",
+        "q_power": "What powers it?",
+        "q_awd": "Does it have 4-wheel or all-wheel drive?",
+        "q_cell": "Will your drive have weak or no cell service?",
+        "multiHint": "Choose all that apply.",
+        "o_trip_u2": "Under 2 hours",
+        "o_trip_2to5": "2 to 5 hours",
+        "o_trip_5to8": "5 to 8 hours",
+        "o_trip_o8": "More than 8 hours",
+        "o_cond_dry": "Cold, but dry roads",
+        "o_cond_light": "Light snow or slush",
+        "o_cond_heavy": "Heavy snow or blizzard",
+        "o_cond_ice": "Ice or freezing rain",
+        "o_cond_unsure": "I’m not sure",
+        "o_people_1": "1",
+        "o_people_2": "2",
+        "o_people_3": "3",
+        "o_people_4": "4+",
+        "o_group_infant": "Infants or babies",
+        "o_group_kids": "Young children (under 10)",
+        "o_group_older": "Older adults (65+)",
+        "o_group_pets": "Pets",
+        "o_group_none": "None of these",
+        "o_power_gas": "Gas",
+        "o_power_hybrid": "Hybrid",
+        "o_power_ev": "Electric",
+        "o_awd_yes": "Yes",
+        "o_awd_no": "No",
+        "o_awd_unsure": "Not sure",
+        "o_cell_yes": "Yes",
+        "o_cell_no": "No",
+        "o_cell_unsure": "Not sure",
+        "backLabel": "Back",
+        "continueLabel": "Continue",
+        "finishLabel": "See my kit",
+        "needAnswer": "Choose an answer to continue.",
+        "resultTitle": "Your Winter Kit",
+        "packWord": "Pack",
+        "onePerson": "1 person",
+        "peopleWord": "people",
+        "copyLabel": "Copy list",
+        "copiedLabel": "Copied",
+        "copyFailLabel": "Couldn’t copy. Select the text below and copy it.",
+        "copyHeading": "MY WINTER KIT (Waymark Roadside)",
+        "packedLabel": "items packed",
+        "readyHeadline": "Your kit is ready",
+        "retakeLabel": "Retake quiz",
+        "beforeTitle": "Before you go",
+        "bShareName": "Share your route and arrival time",
+        "bShareTip": "Tell a friend or family member which way you’re going and when you expect to arrive. If you don’t show up, they’ll know to call for help and where to look.",
+        "bShareCell": "Do it before you lose signal.",
+        "bRoadName": "Check road conditions",
+        "bRoadTip": "Know what you’re driving into before you leave.",
+        "bGasName": "Fill your tank",
+        "bGasTip": "A full tank lets you run the heater if you’re stuck, and keeps moisture out of the fuel line.",
+        "bHybridName": "Fill the tank and charge the battery",
+        "bHybridTip": "Keep gas in the tank so the engine can run the heater if you’re stuck. Charge the battery too, since cold weather makes your car use more gas than usual.",
+        "bEvName": "Charge fully before you leave",
+        "bEvTip": "Cold weather and running the heater drain your battery faster, so you can’t drive as far on one charge. Start with a full charge and plan your charging stops.",
+        "notesTitle": "Good to know",
+        "nIceName": "Leave much more room to stop.",
+        "nIceTip": " Ice and freezing rain make your tires grip less, so it takes far longer to stop.",
+        "nAwdName": "4WD and AWD help you get going, not stop.",
+        "nAwdTip": " Brake early and leave extra room, just like any other car.",
+        "nAwdChains": "You still need chains in heavy snow.",
+        "extraTip": "Pack extra for a longer wait than you planned.",
+        "tagTrip": "Longer trip",
+        "tagCold": "Cold weather",
+        "tagLight": "Snow or slush",
+        "tagHeavy": "Heavy snow",
+        "tagIce": "Ice",
+        "tagUnsure": "Unsure of conditions",
+        "tagInfant": "Infant",
+        "tagKids": "Kids",
+        "tagOlder": "Older adults",
+        "tagPets": "Pets",
+        "tagCell": "Weak cell service",
+        "tagExtra": "Pack extra",
+        "cat_clear": "Traction & clearing",
+        "cat_warm": "Warmth",
+        "cat_food": "Food, water & first aid",
+        "cat_power": "Light & power",
+        "cat_signal": "Signals & navigation",
+        "cat_group": "Family & pets",
+        "n_scraper": "Ice scraper with snow brush",
+        "t_scraper": "Clear every window and the roof before you drive. Clear windows keep your view open, and a clean roof stops snow from sliding onto your windshield when you brake.",
+        "photo_scraper": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/dde50e1f-6af3-4680-b2ba-2815257309d6.jpg",
+                "altText": "Ice scraper with snow brush",
+                "assetKey": "kit-photo-scraper",
+                "filename": "kit-scraper.jpg",
+                "assetType": "image"
+        },
+        "n_litter": "Non-clumping kitty litter or sand",
+        "t_litter": "Shovel away loose snow, pour a thin layer in front of your tires, then ease onto the gas. The gritty layer gives your tires something rough to grip instead of spinning on slick snow.",
+        "photo_litter": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/20d2dc34-3b6d-4904-86ba-3b1ff92d246c.jpg",
+                "altText": "Cat litter in a litter box",
+                "assetKey": "kit-photo-litter",
+                "filename": "kit-litter.jpg",
+                "assetType": "image"
+        },
+        "n_shovel": "Collapsible metal snow shovel",
+        "t_shovel": "Dig out your tires so they can grip, and clear snow from your tailpipe so exhaust can’t back up into the car.",
+        "photo_shovel": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/8afffee5-c90e-40c7-b454-54f0f1e2270c.jpg",
+                "altText": "Snow shovel",
+                "assetKey": "kit-photo-shovel",
+                "filename": "kit-shovel.jpg",
+                "assetType": "image"
+        },
+        "n_mats": "Traction mats or boards",
+        "t_mats": "Wedge them in front of or behind your drive wheels when your tires spin. The ridges give the tires a firm surface to climb out on.",
+        "photo_mats": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/37abb0c7-99b3-488d-a579-ca3df2cec3db.jpg",
+                "altText": "Traction mats",
+                "assetKey": "kit-photo-mats",
+                "filename": "kit-mats.jpg",
+                "assetType": "image"
+        },
+        "n_chains": "Tire chains or traction devices",
+        "t_chains": "Chains bite into packed snow so your tires grip. Some mountain roads won’t let you through without them.",
+        "photo_chains": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/075d1120-ae31-4217-91ed-5a53e06fdbc9.jpg",
+                "altText": "Tire chain on a tire",
+                "assetKey": "kit-photo-chains",
+                "filename": "kit-chains.jpg",
+                "assetType": "image"
+        },
+        "n_blanket": "Blankets (one per person)",
+        "t_blanket": "Wrap up to hold in your body heat, so you can run the engine and heater less, which saves fuel while you wait.",
+        "photo_blanket": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/afd287e9-7b47-432f-b283-f1b947db9f01.jpg",
+                "altText": "Folded blanket",
+                "assetKey": "kit-photo-blanket",
+                "filename": "kit-blanket.jpg",
+                "assetType": "image"
+        },
+        "n_layers": "Extra hats, gloves and warm socks",
+        "t_layers": "Change into dry layers if yours get wet from snow or sweat. Wet clothing pulls heat away from your body much faster.",
+        "photo_layers": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/25895271-780c-4dfe-b936-dd924b4c4101.jpg",
+                "altText": "Knit gloves",
+                "assetKey": "kit-photo-layers",
+                "filename": "kit-layers.jpg",
+                "assetType": "image"
+        },
+        "n_warmers": "Hand and toe warmers",
+        "t_warmers": "Tuck them in your gloves and boots to keep fingers and toes warm without running the engine.",
+        "photo_warmers": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/5f5d02c9-adaa-4858-88a7-4ff0b90d4d75.jpg",
+                "altText": "Toe warmer packet",
+                "assetKey": "kit-photo-warmers",
+                "filename": "kit-warmers.jpg",
+                "assetType": "image"
+        },
+        "n_sleepbag": "Sleeping bag",
+        "t_sleepbag": "It traps much more body heat than a blanket, which matters if you’re stuck overnight.",
+        "photo_sleepbag": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/7a62ed49-4e8b-4b80-9f0c-ed49ed255964.jpg",
+                "altText": "Sleeping bag in its sack",
+                "assetKey": "kit-photo-sleepbag",
+                "filename": "kit-sleepbag.jpg",
+                "assetType": "image"
+        },
+        "n_snacks": "High-calorie snack bars (one per person)",
+        "t_snacks": "Eat to stay warm. Your body burns extra energy making heat in the cold, and food gives it the fuel to keep going.",
+        "photo_snacks": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/6e354a4c-b757-48c5-af2c-680dfd976791.jpg",
+                "altText": "Snack bar in the snow",
+                "assetKey": "kit-photo-snacks",
+                "filename": "kit-snacks.jpg",
+                "assetType": "image"
+        },
+        "n_water": "Bottled water (one per person), kept in the cabin",
+        "t_water": "Keep it on the floor or back seat, not in the trunk, to keep it from freezing and keep it within reach if snow blocks the trunk.",
+        "photo_water": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/65eff6a5-0d16-4c48-a43a-7b70023e2263.jpg",
+                "altText": "Water bottles on the car floor",
+                "assetKey": "kit-photo-water",
+                "filename": "kit-water.jpg",
+                "assetType": "image"
+        },
+        "n_firstaid": "First aid kit",
+        "t_firstaid": "Treat small cuts and burns yourself, since help can take longer to reach you in a winter storm.",
+        "photo_firstaid": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/c59d4e52-db61-4048-b7dc-931bdbc3d03b.jpg",
+                "altText": "First aid kit",
+                "assetKey": "kit-photo-firstaid",
+                "filename": "kit-firstaid.jpg",
+                "assetType": "image"
+        },
+        "n_flashlight": "Flashlight with extra batteries",
+        "t_flashlight": "Use it to check your car, find gear in the dark, or signal for help, and save your phone’s battery for calls.",
+        "photo_flashlight": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/8f196964-f38e-44c3-bf76-00f9e15baf82.jpg",
+                "altText": "Flashlight",
+                "assetKey": "kit-photo-flashlight",
+                "filename": "kit-flashlight.jpg",
+                "assetType": "image"
+        },
+        "n_charger": "Phone car charger",
+        "t_charger": "Keep your phone charged so you can call for help and share your location.",
+        "photo_charger": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/86b086a4-a4ff-42c8-9fcd-3c76fbfbae49.jpg",
+                "altText": "Phone charging in a car",
+                "assetKey": "kit-photo-charger",
+                "filename": "kit-charger.jpg",
+                "assetType": "image"
+        },
+        "n_power": "Power bank (for your phone)",
+        "t_power": "Charge your phone even when the car is off, so you can still call for help.",
+        "photo_power": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/241ca191-0498-45f6-99d2-c5a772da8d90.jpg",
+                "altText": "Power bank",
+                "assetKey": "kit-photo-power",
+                "filename": "kit-power.jpg",
+                "assetType": "image"
+        },
+        "n_jumpstarter": "Portable jump-starter (for your car)",
+        "t_jumpstarter": "Restart a dead battery on your own, without waiting for another car to come by.",
+        "photo_jumpstarter": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/afff8190-f76d-4b93-91ae-d6d4a7d4de15.jpg",
+                "altText": "Portable jump-starter",
+                "assetKey": "kit-photo-jumpstarter",
+                "filename": "kit-jumpstarter.jpg",
+                "assetType": "image"
+        },
+        "n_cables": "Jumper cables",
+        "t_cables": "Cold weather drains car batteries. Cables let another driver give you a jump so you can get moving again.",
+        "photo_cables": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/c1dba657-1b36-4f63-b17d-9d2ee67f2d15.jpg",
+                "altText": "Jumper cables",
+                "assetKey": "kit-photo-cables",
+                "filename": "kit-cables.jpg",
+                "assetType": "image"
+        },
+        "n_flares": "LED road flares or reflective triangles",
+        "t_flares": "Set them out so other drivers see your car in time to slow down. Place them well behind your car so drivers spot them early. Choose LED over flame flares, which burn hot and can start a fire.",
+        "photo_flares": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/ac90922d-5ae3-439c-85f7-3e2235f3d325.jpg",
+                "altText": "Reflective triangle on the road",
+                "assetKey": "kit-photo-flares",
+                "filename": "kit-flares.jpg",
+                "assetType": "image"
+        },
+        "n_vest": "High-visibility reflective vest",
+        "t_vest": "Put it on before you step outside, like to clear your tailpipe, so passing drivers can see you, especially in the dark or blowing snow.",
+        "photo_vest": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/99af19fb-2490-42c6-a5eb-e4979a8542f1.jpg",
+                "altText": "High-visibility safety vest",
+                "assetKey": "kit-photo-vest",
+                "filename": "kit-vest.jpg",
+                "assetType": "image"
+        },
+        "n_cloth": "Bright cloth or flag",
+        "t_cloth": "Tie it to your antenna or mirror. Rescuers recognize it as a sign that you need help.",
+        "photo_cloth": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/64fbeba9-c795-411e-a6a0-92eea110a4e8.jpg",
+                "altText": "Bright flag on a car window",
+                "assetKey": "kit-photo-cloth",
+                "filename": "kit-cloth.jpg",
+                "assetType": "image"
+        },
+        "n_map": "Paper road map",
+        "t_map": "If your phone loses service or battery, a map still shows you where you are and how to reroute.",
+        "photo_map": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/6c73808b-b179-4ab3-8cca-e8d436484d82.jpg",
+                "altText": "Paper road map",
+                "assetKey": "kit-photo-map",
+                "filename": "kit-map.jpg",
+                "assetType": "image"
+        },
+        "n_infant": "Diapers, wipes and formula or food",
+        "t_infant": "Pack ready-to-feed formula, since it doesn’t need water or mixing in the car.",
+        "photo_infant": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/764c9223-f93d-4641-9e55-e1299731bd47.jpg",
+                "altText": "Diapers",
+                "assetKey": "kit-photo-infant",
+                "filename": "kit-infant.jpg",
+                "assetType": "image"
+        },
+        "n_carseat": "Extra blanket for the car seat",
+        "t_carseat": "Lay it over the buckled straps, never under. A puffy coat squashes flat in a crash and leaves the harness too loose to hold your baby.",
+        "photo_carseat": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/78104325-bf1f-4e55-aa28-6a6956dffee2.jpg",
+                "altText": "Car seat",
+                "assetKey": "kit-photo-carseat",
+                "filename": "kit-carseat.jpg",
+                "assetType": "image"
+        },
+        "n_kids": "Extra hat, mittens and socks for each child",
+        "t_kids": "Children lose body heat faster than adults, so give them dry, warm layers first.",
+        "photo_kids": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/674109b3-bc57-47c2-8bc6-87881ac29aa8.jpg",
+                "altText": "Child's knit hat",
+                "assetKey": "kit-photo-kids",
+                "filename": "kit-kids.jpg",
+                "assetType": "image"
+        },
+        "n_older": "Extra blanket for each older adult",
+        "t_older": "Older bodies make and hold heat less well, so give them the extra layer first.",
+        "photo_older": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/afd287e9-7b47-432f-b283-f1b947db9f01.jpg",
+                "altText": "Folded blanket",
+                "assetKey": "kit-photo-older",
+                "filename": "kit-blanket.jpg",
+                "assetType": "image"
+        },
+        "n_pet": "Pet supplies (food, water, bowl, leash)",
+        "t_pet": "Pets burn extra energy in the cold, and a leash keeps them safe beside a busy road.",
+        "photo_pet": {
+                "url": "https://interactive-preview.mightyusercontent.com/courses/163186be-f56a-4829-811c-c577bd03a928/assets/14ad724a-4309-45ae-91fb-23979604b1c7.jpg",
+                "altText": "Pet bowl, food and leash",
+                "assetKey": "kit-photo-pet",
+                "filename": "kit-pet.jpg",
+                "assetType": "image"
+        }
+};
+        const ITEMS = [{"id": "scraper", "cat": "clear"}, {"id": "litter", "cat": "clear"}, {"id": "shovel", "cat": "clear"}, {"id": "mats", "cat": "clear"}, {"id": "chains", "cat": "clear"}, {"id": "blanket", "cat": "warm"}, {"id": "layers", "cat": "warm"}, {"id": "warmers", "cat": "warm"}, {"id": "sleepbag", "cat": "warm"}, {"id": "snacks", "cat": "food"}, {"id": "water", "cat": "food"}, {"id": "firstaid", "cat": "food"}, {"id": "flashlight", "cat": "power"}, {"id": "charger", "cat": "power"}, {"id": "power", "cat": "power"}, {"id": "jumpstarter", "cat": "power"}, {"id": "cables", "cat": "power"}, {"id": "flares", "cat": "signal"}, {"id": "vest", "cat": "signal"}, {"id": "cloth", "cat": "signal"}, {"id": "map", "cat": "signal"}, {"id": "infant", "cat": "group"}, {"id": "carseat", "cat": "group"}, {"id": "kids", "cat": "group"}, {"id": "older", "cat": "group"}, {"id": "pet", "cat": "group"}];   // { id, cat, photo }
+        const CATS = ["clear", "warm", "food", "power", "signal", "group"];     // category keys in order
+        let cfg = DEFAULTS;
+
+        const ICONS = {
+            check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+            dot: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>',
+            copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+            done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.3l3 3 6-6.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/><path d="M18 2.5c-1.7 0-3 1.3-3 2.9C15 7.6 18 10 18 10s3-2.4 3-4.6c0-1.6-1.3-2.9-3-2.9z"/></svg>',
+            road: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L4 21M16 3l4 18M12 4v2.5M12 10.5v3M12 17.5V20"/></svg>',
+            fuel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8.5L18 5.5"/></svg>',
+            plug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L5 13h6l-1 9 8-11h-6l1-9z"/></svg>',
+            chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+            left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+            right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+            info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17h.01"/></svg>'
+        };
+
+        // Questions. Option ids drive the kit logic; labels come from the form.
+        const QUESTIONS = [
+            { key: 'trip', multi: false, opts: ['u2', '2to5', '5to8', 'o8'] },
+            { key: 'cond', multi: true, exclusive: ['unsure'], opts: ['dry', 'light', 'heavy', 'ice', 'unsure'] },
+            { key: 'people', multi: false, layout: 'two', opts: ['1', '2', '3', '4'] },
+            { key: 'group', multi: true, exclusive: ['none'], opts: ['infant', 'kids', 'older', 'pets', 'none'] },
+            { key: 'car', parts: [
+                { key: 'power', multi: false, opts: ['gas', 'hybrid', 'ev'] },
+                { key: 'awd', multi: false, opts: ['yes', 'no', 'unsure'] }
+            ] },
+            { key: 'cell', multi: false, opts: ['yes', 'no', 'unsure'] }
+        ];
+        const fieldsOf = q => q.parts || [q];
+        const optLabel = (field, id) => cfg[`o_${field}_${id}`];
+
+        // ---------- Saved progress (this device only; storage may be unavailable) ----------
+        const STORE = 'waymark-kit-quiz-v1';
+        function load() { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { return null; } }
+        function save() { try { localStorage.setItem(STORE, JSON.stringify({ step: st.step, a: st.a, checked: [...st.checked], open: [...st.open] })); } catch (e) { /* not saved */ } }
+        const saved = load();
+        const st = {
+            step: saved && Number.isInteger(saved.step) ? Math.min(Math.max(saved.step, 0), QUESTIONS.length) : 0,
+            a: (saved && saved.a) || {},
+            checked: new Set(saved && saved.checked ? saved.checked : []),
+            open: new Set(saved && saved.open ? saved.open : [])   // all sections start closed
+        };
+
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const has = (k, v) => Array.isArray(st.a[k]) ? st.a[k].includes(v) : st.a[k] === v;
+        const answered = q => fieldsOf(q).every(f => f.multi ? (st.a[f.key] || []).length > 0 : !!st.a[f.key]);
+
+        // ---------- Kit logic ----------
+        function buildKit() {
+            const add = new Map(); // id -> Set of reason tags ('' = everyone)
+            const put = (id, tag) => { if (!add.has(id)) add.set(id, new Set()); if (tag) add.get(id).add(tag); };
+            ['scraper', 'litter', 'blanket', 'layers', 'snacks', 'water', 'firstaid', 'flashlight', 'charger', 'cables', 'flares', 'vest'].forEach(id => put(id, ''));
+
+            const trip = st.a.trip;
+            const longer = cfg.tagTrip;
+            if (['2to5', '5to8', 'o8'].includes(trip)) { put('warmers', longer); put('power', longer); }
+            if (['5to8', 'o8'].includes(trip)) { put('shovel', longer); put('sleepbag', longer); put('jumpstarter', longer); }
+
+            const unsure = has('cond', 'unsure');
+            const heavy = has('cond', 'heavy') || unsure;
+            const ice = has('cond', 'ice') || unsure;
+            const tagHeavy = unsure ? cfg.tagUnsure : cfg.tagHeavy;
+            const tagIce = unsure ? cfg.tagUnsure : cfg.tagIce;
+            if (has('cond', 'dry')) put('warmers', cfg.tagCold);
+            if (has('cond', 'light')) put('mats', cfg.tagLight);
+            if (heavy) ['shovel', 'chains', 'mats', 'cloth', 'sleepbag'].forEach(id => put(id, tagHeavy));
+            if (ice) { put('litter', tagIce); put('scraper', tagIce); }
+
+            if (has('group', 'infant')) { put('infant', cfg.tagInfant); put('carseat', cfg.tagInfant); }
+            if (has('group', 'kids')) put('kids', cfg.tagKids);
+            if (has('group', 'older')) { put('older', cfg.tagOlder); put('warmers', cfg.tagOlder); }
+            if (has('group', 'pets')) put('pet', cfg.tagPets);
+
+            if (has('cell', 'yes') || has('cell', 'unsure')) ['cloth', 'power', 'map'].forEach(id => put(id, cfg.tagCell));
+
+            const people = st.a.people || '1';
+            const qty = people === '4' ? '4+' : people;
+            const extra = trip === 'o8';
+            const list = ITEMS.filter(i => add.has(i.id)).map(i => {
+                const tags = [...add.get(i.id)];
+                const perPerson = ['blanket', 'snacks', 'water'].includes(i.id);
+                if (extra && (i.id === 'snacks' || i.id === 'water')) tags.unshift(cfg.tagExtra);
+                return { ...i, tags, qty: perPerson && qty !== '1' ? qty : '', extra: extra && (i.id === 'snacks' || i.id === 'water') };
+            });
+
+            // Before you go
+            const steps = [
+                { icon: 'route', name: cfg.bShareName, tip: cfg.bShareTip + (has('cell', 'yes') || has('cell', 'unsure') ? ' ' + cfg.bShareCell : '') },
+                { icon: 'road', name: cfg.bRoadName, tip: cfg.bRoadTip }
+            ];
+            const p = st.a.power;
+            if (p === 'ev') steps.push({ icon: 'plug', name: cfg.bEvName, tip: cfg.bEvTip });
+            else if (p === 'hybrid') steps.push({ icon: 'fuel', name: cfg.bHybridName, tip: cfg.bHybridTip });
+            else steps.push({ icon: 'fuel', name: cfg.bGasName, tip: cfg.bGasTip });
+
+            // Good to know
+            const notes = [];
+            if (ice) notes.push({ name: cfg.nIceName, tip: cfg.nIceTip });
+            if (st.a.awd === 'yes' || st.a.awd === 'unsure') notes.push({ name: cfg.nAwdName, tip: cfg.nAwdTip + (heavy ? ' ' + cfg.nAwdChains : '') });
+            return { list, steps, notes };
+        }
+
+        // ---------- Rendering ----------
+        function questionHtml(i) {
+            const q = QUESTIONS[i];
+            const n = QUESTIONS.length;
+            const pct = Math.round((i + 1) / n * 100);
+            const fields = fieldsOf(q).map((f, fi) => {
+                const name = `f-${f.key}`;
+                const type = f.multi ? 'checkbox' : 'radio';
+                const legend = q.parts
+                    ? `<legend class="sub">${esc(cfg['q_' + f.key])}</legend>`
+                    : `<legend class="sr-only">${esc(cfg['q_' + q.key])}${f.multi ? ' ' + esc(cfg.multiHint) : ''}</legend>`;
+                const opts = f.opts.map(o => {
+                    const on = has(f.key, o);
+                    return `<label class="opt"><input type="${type}" name="${name}" value="${o}" data-field="${f.key}"${on ? ' checked' : ''}>` +
+                        `<span class="card"><span class="mark ${f.multi ? 'square' : 'round'}">${f.multi ? ICONS.check : ICONS.dot}</span><span>${esc(optLabel(f.key, o))}</span></span></label>`;
+                }).join('');
+                return `<fieldset>${legend}<div class="opts ${f.layout || ''}">${opts}</div></fieldset>`;
+            }).join('');
+            const last = i === n - 1;
+            const ok = answered(q);
+            return `
+                <div class="progress-top">
+                    <p class="qcount">${esc(cfg.questionWord)} ${i + 1} ${esc(cfg.ofWord)} ${n}</p>
+                    <div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${i + 1}" aria-valuetext="Question ${i + 1} of ${n}"><div style="width:${pct}%"></div></div>
+                </div>
+                <h2 class="q" id="q-h" tabindex="-1">${esc(cfg['q_' + q.key])}</h2>
+                ${fields}
+                <p class="need" id="need" aria-live="polite"></p>
+                <div class="nav${i === 0 ? ' solo' : ''}">
+                    ${i > 0 ? `<button type="button" class="btn btn-back" id="back">${ICONS.left}<span>${esc(cfg.backLabel)}</span></button>` : ''}
+                    <button type="button" class="btn btn-primary" id="next" aria-disabled="${!ok}"><span>${esc(last ? cfg.finishLabel : cfg.continueLabel)}</span>${ICONS.right}</button>
+                </div>`;
+        }
+
+        function resultHtml() {
+            const kit = buildKit();
+            const total = kit.list.length;
+            const packed = kit.list.filter(i => st.checked.has(i.id)).length;
+            const done = total > 0 && packed === total;
+            const pct = total ? Math.round(packed / total * 100) : 0;
+            const forLine = [optLabel('trip', st.a.trip), (st.a.people === '1' ? cfg.onePerson : `${optLabel('people', st.a.people)} ${cfg.peopleWord}`)].filter(Boolean).join(' · ');
+
+            const steps = `
+                <section class="panel" aria-labelledby="b-h">
+                    <div class="panel-head"><h3 class="hd panel-name" id="b-h">${esc(cfg.beforeTitle)}</h3></div>
+                    <div class="acc-body"><ul class="steps">${kit.steps.map(s => `<li><span class="ico">${ICONS[s.icon]}</span><span class="st-text"><span class="st-name">${esc(s.name)}</span><span class="tip">${esc(s.tip)}</span></span></li>`).join('')}</ul></div>
+                </section>`;
+
+            const cats = CATS.map(c => {
+                const list = kit.list.filter(i => i.cat === c);
+                if (!list.length) return '';
+                const n = list.filter(i => st.checked.has(i.id)).length;
+                return `
+                <section class="panel">
+                    <h3 class="sr-only">${esc(cfg['cat_' + c])}</h3>
+                    <button type="button" class="acc-head" data-acc="${c}" aria-expanded="${st.open.has(c)}" aria-controls="acc-${c}">
+                        <span class="hd panel-name">${esc(cfg['cat_' + c])}</span>
+                        <span class="cat-count${n === list.length ? ' is-full' : ''}"><span class="sr-only">, packed </span>${n} of ${list.length}</span>
+                        ${ICONS.chev}
+                    </button>
+                    <div class="acc-body" id="acc-${c}"${st.open.has(c) ? '' : ' hidden'}>
+                    ${list.map(i => {
+                        const ph = cfg['photo_' + i.id];
+                        const tip = cfg['t_' + i.id] + (i.extra ? ' ' + cfg.extraTip : '');
+                        return `
+                        <button type="button" class="item" role="checkbox" data-item="${i.id}" aria-checked="${st.checked.has(i.id)}" aria-describedby="tip-${i.id}">
+                            <span class="box">${ICONS.check}</span>
+                            <span class="item-text">
+                                <span class="item-name">${esc(cfg['n_' + i.id])}${i.qty ? `<span class="qty"> · ${esc(cfg.packWord)} ${esc(i.qty)}</span>` : ''}</span>
+                                <span class="tip" id="tip-${i.id}">${esc(tip)}</span>
+                            </span>
+                            ${ph && ph.url ? `<span class="thumb"><img src="${esc(ph.url)}" alt="" decoding="async"></span>` : ''}
+                        </button>`;
+                    }).join('')}
+                    </div>
+                </section>`;
+            }).join('');
+
+            const notes = kit.notes.length ? `
+                <section class="panel" aria-labelledby="n-h">
+                    <div class="panel-head"><h3 class="hd panel-name" id="n-h">${esc(cfg.notesTitle)}</h3></div>
+                    <ul class="notes">${kit.notes.map(n => `<li>${ICONS.info}<span><b>${esc(n.name)}</b>${esc(n.tip)}</span></li>`).join('')}</ul>
+                </section>` : '';
+
+            return `
+                <div class="res-head">
+                    <h2 class="hd res-title" id="res-h" tabindex="-1">${esc(cfg.resultTitle)}</h2>
+                    <button type="button" class="copy" id="copy" aria-label="${esc(cfg.copyLabel)}: your winter kit">${ICONS.copy}<span id="copy-lbl">${esc(cfg.copyLabel)}</span></button>
+                </div>
+                <p class="copy-fail" id="copy-fail" hidden>${esc(cfg.copyFailLabel)}</p>
+                <textarea class="copy-fallback" id="copy-fallback" readonly hidden aria-label="Your winter kit as text"></textarea>
+                <div class="panel packed${done ? ' is-done' : ''}">
+                    ${done ? `<p class="done-line">${ICONS.done}<span>${esc(cfg.readyHeadline)}</span></p>` : ''}
+                    <p class="count"><span class="num">${packed} of ${total}</span> ${esc(cfg.packedLabel)}</p>
+                    <div class="bar" role="progressbar" aria-label="${esc(cfg.packedLabel)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${packed}" aria-valuetext="${packed} of ${total} packed"><div style="width:${pct}%"></div></div>
+                </div>
+                ${steps}${cats}
+                <button type="button" class="btn btn-retake" id="retake">${esc(cfg.retakeLabel)}</button>`;
+        }
+
+        let wasDone = false;
+        function render(focusSel) {
+            const app = document.getElementById('app');
+            app.innerHTML = st.step < QUESTIONS.length ? questionHtml(st.step) : resultHtml();
+            if (focusSel) { const el = document.querySelector(focusSel); el && el.focus({ preventScroll: true }); }
+            if (st.step >= QUESTIONS.length) {
+                const kit = buildKit();
+                const done = kit.list.length > 0 && kit.list.every(i => st.checked.has(i.id));
+                if (done && !wasDone) { try { sdk.markAsComplete(); } catch (e) { /* outside Mighty */ } }
+                wasDone = done;
+            }
+        }
+
+        function scrollHostTop() {
+            try { if (sdk && sdk.runOnHost) sdk.runOnHost({ code: 'window.scrollTo({ top: 0, behavior: "smooth" }); var s = document.scrollingElement; if (s) s.scrollTop = 0;' }); } catch (e) { /* outside Mighty */ }
+            try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        }
+        function announce(msg) { const l = document.getElementById('live'); l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); }
+        function go(step) {
+            st.step = step; save();
+            if (step >= QUESTIONS.length) { render('#res-h'); announce(cfg.resultTitle); }
+            else render('#q-h');
+            scrollHostTop();
+        }
+
+        // Answers
+        document.addEventListener('change', e => {
+            const inp = e.target.closest('input[data-field]');
+            if (!inp) return;
+            const f = inp.dataset.field;
+            const q = QUESTIONS[st.step];
+            const field = fieldsOf(q).find(x => x.key === f);
+            if (field.multi) {
+                let cur = new Set(st.a[f] || []);
+                if (inp.checked) {
+                    if ((field.exclusive || []).includes(inp.value)) cur = new Set([inp.value]);
+                    else { (field.exclusive || []).forEach(x => cur.delete(x)); cur.add(inp.value); }
+                } else cur.delete(inp.value);
+                st.a[f] = field.opts.filter(o => cur.has(o));
+                // Keep the exclusive answers in sync on screen without a re-render (keeps focus put).
+                document.querySelectorAll(`input[data-field="${f}"]`).forEach(x => { x.checked = st.a[f].includes(x.value); });
+            } else st.a[f] = inp.value;
+            save();
+            const next = document.getElementById('next');
+            const ok = answered(q);
+            next.setAttribute('aria-disabled', String(!ok));
+            if (ok) document.getElementById('need').textContent = '';
+        });
+
+        // Clicks
+        document.addEventListener('click', async e => {
+            if (e.target.closest('#next')) {
+                if (!answered(QUESTIONS[st.step])) { document.getElementById('need').textContent = cfg.needAnswer; return; }
+                return go(st.step + 1);
+            }
+            if (e.target.closest('#back')) return go(Math.max(0, st.step - 1));
+            if (e.target.closest('#retake')) {
+                st.a = {}; st.checked.clear(); st.open.clear(); wasDone = false;
+                return go(0);
+            }
+            const item = e.target.closest('.item');
+            if (item) {
+                const id = item.dataset.item;
+                st.checked.has(id) ? st.checked.delete(id) : st.checked.add(id);
+                save(); render(`.item[data-item="${id}"]`);
+                const kit = buildKit();
+                return announce(`${kit.list.filter(i => st.checked.has(i.id)).length} of ${kit.list.length} ${cfg.packedLabel}`);
+            }
+            if (e.target.closest('#copy')) return copyList();
+            const acc = e.target.closest('.acc-head');
+            if (acc) {
+                const k = acc.dataset.acc;
+                st.open.has(k) ? st.open.delete(k) : st.open.add(k);
+                save(); return render(`.acc-head[data-acc="${k}"]`);
+            }
+        });
+
+        // ---------- Copy list ----------
+        function listText() {
+            const kit = buildKit();
+            const out = [cfg.copyHeading, ''];
+            out.push(cfg.beforeTitle.toUpperCase());
+            kit.steps.forEach(s => out.push(`- ${s.name}`));
+            CATS.forEach(c => {
+                const list = kit.list.filter(i => i.cat === c);
+                if (!list.length) return;
+                out.push('', cfg['cat_' + c].toUpperCase());
+                list.forEach(i => out.push(`[${st.checked.has(i.id) ? 'x' : ' '}] ${cfg['n_' + i.id]}${i.qty ? ` x${i.qty}` : ''}`));
+            });
+            return out.join('\n');
+        }
+        function legacyCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            ta.remove();
+            return ok;
+        }
+        let copyTimer;
+        async function copyList() {
+            const text = listText();
+            let ok = false;
+            try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) { ok = false; }
+            if (!ok) ok = legacyCopy(text);
+            const btn = document.getElementById('copy');
+            if (ok) {
+                btn.classList.add('is-copied');
+                btn.innerHTML = `${ICONS.check}<span>${esc(cfg.copiedLabel)}</span>`;
+                btn.focus({ preventScroll: true });
+                announce('Copied to clipboard');
+                clearTimeout(copyTimer);
+                copyTimer = setTimeout(() => {
+                    const b = document.getElementById('copy');
+                    if (b) { b.classList.remove('is-copied'); b.innerHTML = `${ICONS.copy}<span id="copy-lbl">${esc(cfg.copyLabel)}</span>`; }
+                }, 3000);
+            } else {
+                document.getElementById('copy-fail').hidden = false;
+                const ta = document.getElementById('copy-fallback');
+                ta.hidden = false; ta.value = text; ta.focus(); ta.select();
+            }
+        }
+
+        render();
+        if (sdk && sdk.onSdkReady) sdk.onSdkReady(async () => {
+            // Day/Night mode: follow the course switch (live message), the saved mode, and ask the course on load.
+            const wmSetMode = m => document.documentElement.classList.toggle('wm-night', m === 'night');
+            try { sdk.onMessageFromHost({ messageType: 'WM_THEME', callback: p => wmSetMode(p && p.mode) }); } catch (e) { /* older host */ }
+            try { sdk.runOnHost({ code: "try { return localStorage.getItem('wm-theme'); } catch (e) { return null; }", callback: r => wmSetMode(r && typeof r === 'object' ? (r.result !== undefined ? r.result : r.value) : r) }); } catch (e) { /* outside Mighty */ }
+            try { sdk.sendMessageToHost({ messageType: 'WM_THEME_REQUEST', payload: {} }); } catch (e) { /* outside Mighty */ }
+            try {
+                sdk.registerTracking({
+                    completion: { description: 'Completes when every item on the learner’s personalized kit list is checked off' },
+                    tracking: { description: 'No responses are recorded' }
+                });
+            } catch (e) { /* optional */ }
+            const s = (await sdk.state.getState(DEFAULTS)) || {};
+            cfg = Object.assign({}, DEFAULTS);
+            for (const k of Object.keys(s)) if (s[k] !== undefined && s[k] !== null && s[k] !== '') cfg[k] = s[k];
+            render();
+        });
+    </script>
+
+
+</body></html>
